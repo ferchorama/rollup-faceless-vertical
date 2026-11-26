@@ -1,0 +1,35 @@
+{
+  "name": "rollup-faceless-vertical-remotion",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Remotion template for the Rollup faceless vertical short. Driven by film.json (scripts/build_film.py).",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "tsc": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.547",
+    "@remotion/cli": "4.0.547",
+    "@remotion/install-whisper-cpp": "4.0.547",
+    "@remotion/layout-utils": "4.0.547",
+    "@remotion/light-leaks": "4.0.547",
+    "@remotion/media-utils": "4.0.547",
+    "@remotion/motion-blur": "4.0.547",
+    "@remotion/noise": "4.0.547",
+    "@remotion/paths": "4.0.547",
+    "@remotion/renderer": "4.0.547",
+    "@remotion/transitions": "4.0.547",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.547",
+    "sharp": "0.34.5"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "typescript": "5.9.3"
+  }
+}

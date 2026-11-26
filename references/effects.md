@@ -80,7 +80,7 @@ Every dim, un-dim and highlight of text or objects follows the dialogue. An item
 on the word the voice says it on and steps back (opacity 0.35) when the narration moves to
 the next item, in spoken order. Times come from transcript word timings, never typed seconds.
 
-* `scenes.py emphasis_js()` covers bars rows, counter items, step frames, stack blocks and
+* `build_film.py emphasis_js()` covers bars rows, counter items, step frames, stack blocks and
   gauge ticks (the value tick also lights #gvalue and #gmarker). Default anchor: the first
   word of the item label. Override per item with `"say": "word"` (`"word#2"` for the 2nd
   occurrence, `"word@end"` for its end), or `"say": null` for an item the VO never says
@@ -94,6 +94,6 @@ the next item, in spoken order. Times come from transcript word timings, never t
   cannot undo them.
 * If list order and spoken order differ, reorder the list in the spec (content unchanged).
 * Each emphasis tween is tagged `// say:<word id>`; decorative loops are tagged `// decor`.
-  scenes.py writes `emphasis.json`; `qc.py emphasis` fails unanchored items, times off the
+  build_film.py writes `emphasis.json`; `qc.py emphasis` fails unanchored items, times off the
   word by more than a frame, out-of-order words, and any untagged partial-opacity or
   scale-pulse tween.

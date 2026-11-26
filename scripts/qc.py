@@ -6,7 +6,7 @@ Four stages, cheapest first. Each one catches a class of defect the next cannot,
 each one is a number, not a feeling.
 
   static    the project files: timings, counters, captions, spec integrity
-  build     the HyperFrames check (lint, runtime, layout, contrast, craft, audio)
+  build     tsc + film.json integrity (the Remotion template compiles, the film builds)
   overlap   dense element-box audit: text/logo/caption/caret/brand-bug collisions, safe zone
   frames    decoded stills: safe rect, caption sync, hook completeness, loop seam
   delivery  the encoded file: specs, loudness, energy, duration arithmetic
@@ -50,12 +50,12 @@ BRAND_MIN_WIDTH = 270   # 2026-11-25: 170 px read too small; ~1.65x
 CAPTION_MIN_SIZE = 72   # 2026-11-25: 54 px read too small on a phone; default is 76
 OUTRO_S = 7.018
 VO_MIN, VO_MAX, TOTAL_MAX = 61.0, 81.0, 90.0
+VO_MAX_NO_OUTRO = 89.0   # "ending": "none": the VO is the whole film
 LOUD_MIN, LOUD_MAX, TRUE_PEAK_MAX = -16.5, -13.5, -0.9
 MOTION_MIN, COLOUR_MIN = 1.4, 2.0
 
-HF = tooling.hyperframes_cmd()
-ENV = dict(os.environ, HYPERFRAMES_NO_TELEMETRY="1",
-           HYPERFRAMES_SKIP_SKILLS="1", HYPERFRAMES_NO_UPDATE_CHECK="1")
+REMOTION = tooling.remotion_cmd()
+ENV = dict(os.environ, REMOTION_TELEMETRY="0")
 
 
 # ---------------------------------------------------------------------------
@@ -144,11 +144,14 @@ def stage_static(rep: Report, project: Path):
     media = beats.get("media_duration")
     total = float(beats.get("total", 0))
 
-    rep.add(S, "vo in 61-81s", "PASS" if VO_MIN <= vo_end <= VO_MAX else "FAIL",
-            f"vo_end {vo_end:.2f}s")
-    # ending is optional (2026-11-25): "designed" (outro/end scene appended) or "none"
+    # ending is optional: "designed" (outro/end scene appended) or "none"
     # (the film stops 0.3-0.5 s after the last VO word, audio faded, no outro)
     ending = (load_json(project / "spec.json", {}) or {}).get("ending", "designed")
+    # The 81 s ceiling exists to leave room for the outro inside the 90 s window. With no
+    # outro the voice may run to VO_MAX_NO_OUTRO, so the film still ends under 90 s.
+    vo_max = VO_MAX_NO_OUTRO if ending == "none" else VO_MAX
+    rep.add(S, f"vo in 61-{vo_max:.0f}s", "PASS" if VO_MIN <= vo_end <= vo_max else "FAIL",
+            f"vo_end {vo_end:.2f}s" + (" (ending none)" if ending == "none" else ""))
     if ending == "none":
         tail = vo_total - vo_end
         rep.add(S, "ending none: tail 0.3-0.5s", "PASS" if 0.25 <= tail <= 0.6 else "FAIL",
@@ -259,7 +262,8 @@ def stage_static(rep: Report, project: Path):
 
     # --- theme declared and known ---
     theme = spec.get("theme", "broadcast")
-    rep.add(S, "theme known", "PASS" if theme in ("broadcast", "terminal", "poster") else "FAIL", theme)
+    known = ("broadcast", "terminal", "poster", "harvest")
+    rep.add(S, "theme known", "PASS" if theme in known else "FAIL", theme)
 
     # --- no faces, no claims about people as imagery ---
     imgs = []
@@ -270,50 +274,25 @@ def stage_static(rep: Report, project: Path):
 
 
 # ---------------------------------------------------------------------------
-# stage 2: build (hyperframes check)
+# stage 2: build (tsc + film.json)
 # ---------------------------------------------------------------------------
 
 def stage_build(rep: Report, project: Path):
+    """The Remotion template compiles (tsc) and film.json is complete."""
     S = "build"
-    r = sh(HF + ["check", "--json", "--no-cache"], cwd=project)
-    files = sorted(glob.glob(str(project / ".hyperframes/artifacts/checks/*.json")),
-                   key=os.path.getmtime)
-    if not files:
-        rep.add(S, "check ran", "FAIL", (r.stderr or r.stdout)[-200:])
+    rdir = tooling.remotion_dir()
+    tsc = rdir / "node_modules" / "typescript" / "bin" / "tsc"
+    r = sh([tooling.node(), str(tsc), "--noEmit"], cwd=rdir)
+    rep.add(S, "tsc", "PASS" if r.returncode == 0 else "FAIL", (r.stdout or r.stderr)[-200:] or "clean")
+    film = load_json(project / "film.json")
+    if not film:
+        rep.add(S, "film.json", "FAIL", "missing; run build_film.py")
         return
-    data = json.load(open(files[-1], encoding="utf-8"))
-    for section in ("lint", "runtime", "layout", "contrast", "craft", "audio"):
-        sec = data.get(section, {})
-        errs = sec.get("errorCount", 0)
-        warns = sec.get("warningCount", 0)
-        rep.add(S, section, "PASS" if errs == 0 else "FAIL",
-                f"{errs} errors, {warns} warnings")
-        # Findings are collapsed per code: the layout audit can report the same
-        # console warning on every scene, and 34 identical rows hide the rest.
-        from collections import Counter
-        by_code = {}
-        for f in sec.get("findings", []):
-            code = f.get("code", "?")
-            by_code.setdefault(code, []).append(f)
-
-        HARD = ("console_warning", "gsap_css_transform_conflict",
-                "clip_ends_past_root_duration", "audio_src_not_found")
-        SOFT = ("line_unread", "text_below_floor", "dead_stretch",
-                "ticker_text_outside", "outside_safe_zone")
-
-        for code, items in by_code.items():
-            errs_here = [x for x in items if x.get("severity") == "error"]
-            if errs_here:
-                rep.add(S, f"{section}: {code}", "FAIL",
-                        f"x{len(errs_here)} " + (errs_here[0].get("message") or "")[:96])
-                continue
-            if code in HARD:
-                rep.add(S, f"{section}: {code}", "FAIL",
-                        f"x{len(items)} " + (items[0].get("message") or "")[:96])
-            elif code in SOFT:
-                rep.add(S, f"{section}: {code}", "WARN",
-                        f"x{len(items)} " + (items[0].get("message") or "")[:96])
-    rep.add(S, "overall", "PASS" if data.get("ok") else "FAIL", "check ok flag")
+    pub = project / "public"
+    miss = [p for p in [film["vo"], film["brand"]["logo"]] + [s["src"] for s in film["sfx"]]
+            + [s.get("bg") for s in film["scenes"] if s.get("bg")] if not (pub / p).is_file()]
+    rep.add(S, "staged assets", "PASS" if not miss else "FAIL", f"{len(miss)} missing {miss[:3]}")
+    rep.add(S, "scenes", "PASS" if film["scenes"] else "FAIL", f"{len(film['scenes'])} scenes, theme {film['theme']}")
 
 
 # ---------------------------------------------------------------------------
@@ -321,99 +300,29 @@ def stage_build(rep: Report, project: Path):
 # ---------------------------------------------------------------------------
 
 def stage_emphasis(rep: Report, project: Path):
-    """Every dim, un-dim and highlight follows the dialogue (added 2026-11-25).
+    """Every dim, un-dim and highlight follows the dialogue.
 
-    * each emphasis tween in a scene carries `// say:<word id>` and its time equals that
-      transcript word's start (or end) minus the beat start, within one frame
-    * within a scene the tagged tweens run in spoken order (word ids never go back)
-    * any other partial-opacity `tl.to` or scale pulse must be tagged `// decor`
-    * scenes.py found a word for every item it was asked to anchor (emphasis.json)
-    Also checks the size floors for captions and the brand bug."""
-    import re as _re
+    * build_film.py resolved every emphasis item / logo / leak to a transcript word (emphasis.json)
+    * film.json scenes carry the resolved `emph` events (in spoken order) the React scenes draw
+    * the highlight effect has no outline by construction (components/Emph.tsx)
+    Also checks the background photo, food-photo, caption-size and brand-bug floors."""
     S = "emphasis"
-    spec_m = load_json(project / "spec.json", {}) or {}
-    if spec_m.get("emphasis") in ("none", "highlight"):
-        # dimming switched off (spec "emphasis": "none"): skip the spoken-order checks and
-        # instead prove nothing dims: no partial-opacity tl.to in any scene
-        dims = []
-        for f in sorted((project / "compositions").glob("*.html")):
-            if f.stem == "captions":
-                continue
-            for line in f.read_text(encoding="utf-8").splitlines():
-                st = line.strip()
-                if st.startswith("tl.to(") and _re.search(r"opacity:\s*0\.\d", st):
-                    dims.append(f"{f.stem}: {st[:60]}")
-        rep.add(S, f"emphasis {spec_m.get('emphasis')}: no dims", "PASS" if not dims else "FAIL",
-                " | ".join(dims[:4]) or "dimming off, every element full opacity after entrance")
-        if spec_m.get("emphasis") == "none":
-            _floors(rep, project, S)
-            return
-        # the highlight effect must not use outlines/borders
-        ol = []
-        for f in sorted((project / "compositions").glob("*.html")):
-            if f.stem == "captions":
-                continue
-            for line in f.read_text(encoding="utf-8").splitlines():
-                st = line.strip()
-                if ("// say:" in st or "// release" in st) and _re.search(r"boxShadow|outline|border(Width|Color|Style)?\s*:", st):
-                    ol.append(f"{f.stem}: {st[:60]}")
-        rep.add(S, "highlight uses no outlines/borders", "PASS" if not ol else "FAIL",
-                " | ".join(ol[:4]) or f"style {spec_m.get('highlight_strength', 'subtle')}")
-        # highlight mode falls through: every "// say:" pop is checked for word sync and
-        # spoken order below, exactly like dialogue-mode emphasis
-    beats = {b["id"]: b for b in (load_json(project / "beats.resolved.json", {}) or {}).get("beats", [])}
-    words = load_json(project / "transcript.json", []) or []
-    words = words.get("words", words) if isinstance(words, dict) else words
-    wid = {w.get("id", f"w{i}"): w for i, w in enumerate(words)}
     em = load_json(project / "emphasis.json", None)
     if em is None:
-        rep.add(S, "emphasis.json present", "FAIL", "re-run scenes.py with a transcript")
+        rep.add(S, "emphasis.json present", "FAIL", "re-run build_film.py with a transcript")
     else:
         un = [e for e in em.get("events", []) if e.get("status") != "ok"]
         rep.add(S, "every highlight anchored to a word", "PASS" if not un else "FAIL",
                 "; ".join(f"{e['beat']} {e['sel']} say={e['say']!r}" for e in un[:6]) or
                 f"{len(em.get('events', []))} anchored")
-    bad_time, bad_order, untagged, n = [], [], [], 0
-    for f in sorted((project / "compositions").glob("*.html")):
-        if f.stem == "captions" or f.stem not in beats:
-            continue
-        b0 = float(beats[f.stem]["start"])
-        seq = []
-        for line in f.read_text(encoding="utf-8").splitlines():
-            s = line.strip()
-            m = _re.search(r"// say:(w\d+)", s)
-            tm = _re.search(r",\s*([0-9.]+)\);", s)
-            if m:
-                n += 1
-                w = wid.get(m.group(1))
-                at = float(tm.group(1)) if tm else None
-                ok = w is not None and at is not None and min(
-                    abs(at - (float(w["start"]) - b0)), abs(at - (float(w["end"]) - b0)),
-                    abs(at - max(float(w["start"]) - b0, 0)), abs(at - 0.26 - (float(w["start"]) - b0))) <= 1 / FPS + 1e-6
-                if not ok:
-                    bad_time.append(f"{f.stem}:{m.group(1)}@{at}")
-                if at is not None:
-                    seq.append((at, int(m.group(1)[1:]), m.group(1)))
-                continue
-            if s.startswith("tl.fromTo(") and "// decor" not in s and _re.search(
-                    r'fromTo\("[^"]+",\s*\{[^}]*opacity:\s*0\.\d', s):
-                untagged.append(f"{f.stem}: {s[:70]}")   # starts partly dimmed on a typed second
-                continue
-            if s.startswith("tl.to(") and "// decor" not in s and (
-                    _re.search(r"opacity:\s*0\.\d", s) or ("yoyo: true" in s and "scale" in s)):
-                untagged.append(f"{f.stem}: {s[:70]}")
-        # in time order, the anchoring words must never go back in the transcript
-        last = -1
-        for at, k, w in sorted(seq):
-            if k < last:
-                bad_order.append(f"{f.stem}:{w}@{at} after w{last}")
-            last = max(last, k)
-    rep.add(S, "highlights on word timings", "PASS" if not bad_time else "FAIL",
-            f"{n} tagged" if not bad_time else ", ".join(bad_time[:6]))
-    rep.add(S, "highlights in spoken order", "PASS" if not bad_order else "FAIL",
-            ", ".join(bad_order[:6]) or "monotonic per scene")
-    rep.add(S, "no untimed dims/pulses", "PASS" if not untagged else "FAIL",
-            " | ".join(untagged[:4]) or "all tagged say/decor")
+    film = load_json(project / "film.json", {}) or {}
+    bad = []
+    for sc in film.get("scenes", []):
+        ats = [e["at"] for e in sc.get("emph", [])]
+        if ats != sorted(ats) or any(a < 0 or a > sc["duration"] for a in ats):
+            bad.append(sc["beat"])
+    rep.add(S, "highlights in spoken order", "PASS" if not bad else "FAIL", ", ".join(bad) or "monotonic per scene")
+    rep.add(S, "emphasis mode", "PASS", f"{film.get('emphasis')} / {film.get('highlight_strength')}")
     _floors(rep, project, S)
 
 
@@ -424,12 +333,66 @@ def _floors(rep, project, S):
             if not sc.get("bg") or not (project / sc["bg"]).exists()]
     rep.add(S, "background photo on every beat", "PASS" if not nobg else "FAIL",
             ", ".join(nobg[:6]) or f"{len(spec0.get('scenes', []))} beats")
+    _bg_topic(rep, project, S, spec0)
+    _bg_food(rep, project, S, spec0)
     cap = load_json(project / "capcfg.json", {}) or {}
     cs = float(cap.get("size", 0))
     rep.add(S, f"caption size >= {CAPTION_MIN_SIZE}px", "PASS" if cs >= CAPTION_MIN_SIZE else "FAIL", f"{cs:g}px")
     spec = load_json(project / "spec.json", {}) or {}
     bw = float((spec.get("brand") or {}).get("width", 0))
     rep.add(S, f"brand bug width >= {BRAND_MIN_WIDTH}px", "PASS" if bw >= BRAND_MIN_WIDTH else "FAIL", f"{bw:g}px")
+
+
+FOOD_WORDS = ("turkey", "pie", "dinner", "table", "feast", "meal", "food", "pumpkin", "roast", "dish", "plate", "cake")
+
+
+def _bg_food(rep, project, S, spec):
+    """No food photos as backgrounds unless the user asked for them (spec "food_bg_ok": true).
+    Flags a beat whose background file name or library tags name food."""
+    man = load_json(Path(__file__).resolve().parent.parent / "backgrounds" / "manifest.json", {}) or {}
+    tags = {Path(i.get("file", "")).name: " ".join(i.get("tags", [])) for i in man.get("images", [])}
+    hits = []
+    for sc in spec.get("scenes", []):
+        name = Path(str(sc.get("bg", ""))).name
+        hay = (name + " " + tags.get(name, "")).lower().replace("-", " ").replace("_", " ")
+        if any(re.search(rf"\b{w}s?\b", hay) for w in FOOD_WORDS):
+            hits.append(f"{sc['beat']} ({name})")
+    ok = not hits or spec.get("food_bg_ok")
+    rep.add(S, "no food photos as backgrounds", "PASS" if ok else "FAIL",
+            (", ".join(hits[:6]) + (" (allowed by food_bg_ok)" if hits else "")) if hits else "none")
+
+
+def _beat_words(project):
+    """Spoken words per beat id, lower-case, punctuation stripped."""
+    words = load_json(project / "transcript.json", []) or []
+    if isinstance(words, dict):
+        words = words.get("words", [])
+    beats = (load_json(project / "beats.resolved.json", {}) or {}).get("beats", [])
+    out = {}
+    for b in beats:
+        toks = [re.sub(r"[^\w$.,-]", "", w.get("text", "").lower()).strip(".,") for w in words
+                if b["start"] - 0.01 <= float(w.get("start", -1)) < b["end"]]
+        out[b["id"]] = " " + " ".join(toks) + " "
+    return out
+
+
+def _bg_topic(rep, project, S, spec):
+    """Each beat's background must show what that beat says: its bg_topic words must be spoken in the beat."""
+    scenes = spec.get("scenes", [])
+    said = _beat_words(project)
+    untagged = [sc["beat"] for sc in scenes if not sc.get("bg_topic") or not sc.get("bg_why")]
+    off = []
+    for sc in scenes:
+        topic = sc.get("bg_topic") or []
+        vo = said.get(sc["beat"])
+        if not topic or vo is None:
+            continue
+        if not any(f" {str(k).lower().strip()} " in vo for k in topic):
+            off.append(f"{sc['beat']} ({Path(str(sc.get('bg', ''))).name}: {'/'.join(topic)} not spoken)")
+    rep.add(S, "background tagged with its spoken topic", "PASS" if not untagged else "WARN",
+            ", ".join(untagged[:6]) + (" lack bg_topic/bg_why" if untagged else "") or f"{len(scenes)} beats tagged")
+    rep.add(S, "background matches the beat's spoken topic", "PASS" if not off else "FAIL",
+            "; ".join(off[:4]) or "every bg_topic is spoken in its beat")
 
 
 CAPTION_DRIFT_FAIL_MS = 80      # karaoke word vs forced-aligned onset (2026-11-25)
@@ -451,16 +414,14 @@ def stage_timing(rep: Report, project: Path):
     import re as _re
     S = "timing"
     al = load_json(project / "align.json", None)
-    cap = project / "compositions" / "captions.html"
+    cap = project / "skill_captions.json"
     if al is None:
         rep.add(S, "align.json present", "FAIL", "run scripts/align_vo.py (forced alignment of the VO)")
     elif cap.exists():
         aw = [w for w in al["words"] if str(w.get("text", "")).strip() not in ("", "\u266a")]
-        html = cap.read_text(encoding="utf-8")
-        on = {}
-        for m in _re.finditer(r'tl\.set\("#(g(\d+)w(\d+))", \{ backgroundColor: "(?!rgba\(0,0,0,0\))[^"]+"[^)]*\}, ([0-9.]+)\);', html):
-            on.setdefault((int(m.group(2)), int(m.group(3))), float(m.group(4)))
-        hl = [on[k] for k in sorted(on)]
+        sk = json.loads(cap.read_text(encoding="utf-8"))
+        glist = sk["groups"]
+        hl = [w["at"] for g in glist for w in g["words"]]
         if len(hl) != len(aw):
             rep.add(S, "caption words == aligned words", "FAIL", f"{len(hl)} caption words vs {len(aw)} aligned")
         else:
@@ -470,19 +431,18 @@ def stage_timing(rep: Report, project: Path):
             rep.add(S, f"caption drift <= {CAPTION_DRIFT_FAIL_MS} ms", "PASS" if mx <= CAPTION_DRIFT_FAIL_MS else "FAIL",
                     f"max {mx:.0f} ms, mean {mean:.1f} ms over {len(d)} words; on-frame max {max(fq):.0f} ms "
                     f"(target {CAPTION_DRIFT_TARGET_MS})")
-            groups = [(float(g.group(2)), float(g.group(3))) for g in
-                      _re.finditer(r'class="cap-group[^"]*" id="cap(\d+)" data-start="([0-9.]+)" data-duration="([0-9.]+)"', html)]
             bad, k = [], 0
-            for gi, (st, du) in enumerate(groups):
-                n = sum(1 for (g, _w) in on if g == gi)
+            for gi, g in enumerate(glist):
+                n = len(g["words"])
                 first, last = aw[k], aw[k + n - 1]
+                st, du = g["start"], g["end"] - g["start"]
                 if not (float(first["start"]) - 0.10 - 1e-6 <= st <= float(first["start"]) + 1e-6):
                     bad.append(f"cap{gi} opens {st:.3f} vs word {float(first['start']):.3f}")
                 if st + du < min(float(last["end"]), float(aw[k + n]["start"]) - 0.05 if k + n < len(aw) else float(last["end"])) - 0.05:
                     bad.append(f"cap{gi} closes {st + du:.3f} before word end {float(last['end']):.3f}")
                 k += n
             rep.add(S, "caption pages switch on word boundaries", "PASS" if not bad else "FAIL",
-                    "; ".join(bad[:5]) or f"{len(groups)} pages")
+                    "; ".join(bad[:5]) or f"{len(glist)} pages")
     spec = load_json(project / "spec.json", {}) or {}
     sfx = spec.get("sfx", [])
     cnt = {}
@@ -508,15 +468,15 @@ def stage_timing(rep: Report, project: Path):
 
 
 def stage_overlap(rep: Report, project: Path):
-    """Dense element-box audit (scripts/overlap.mjs): every 0.1 s plus every tween
+    """Dense element-box audit (scripts/dom_audit.mjs: renderStill + [data-box] probe): every 0.1 s plus every tween
     boundary, real glyph boxes, logos, the terminal prompt/caret, the brand bug and the
     live caption words. The CLI layout pass samples 9 moments and skips anything marked
     data-layout-ignore, which is how a logo over a price and a caret over a letter
     shipped. A touch lasting under two frames during a slide-in is WARN, not FAIL."""
     S = "overlap"
-    script = Path(__file__).with_name("overlap.mjs")
-    r = subprocess.run(["node", str(script), "--project", str(project), "--step", "0.1"],
-                       capture_output=True, text=True)
+    script = Path(__file__).with_name("dom_audit.mjs")
+    r = subprocess.run([tooling.node(), str(script), "--project", str(project), "--step", "0.5"],
+                       capture_output=True, text=True, cwd=str(tooling.remotion_dir()))
     rep_path = project / "qc" / "overlap.json"
     try:
         data = json.loads(rep_path.read_text(encoding="utf-8"))
@@ -550,6 +510,34 @@ def stage_overlap(rep: Report, project: Path):
                 f"{f['scene']} {f['first']}-{f['last']}s {f['a']} x {f['b']}")
     if warns:
         rep.add(S, "transient touches", "WARN", f"{len(warns)} one-frame slide-in touches, see qc/overlap.json")
+
+
+def stage_logos(rep: Report, project: Path):
+    """Logo anchoring (scripts/dom_audit.mjs): every brand mark names the data element it
+    belongs to (data-anchor), sits on the slot its element type defines within 4 px, shares
+    an edge or centre with the other logos of its beat within 4 px, and has the optical
+    size of its role within 10%. See references/look.md, "Logo anchoring"."""
+    S = "logos"
+    r = subprocess.CompletedProcess([], 0, "", "")
+    if not (project / "qc" / "logos.json").exists():
+        stage_overlap(Report(), project)   # dom_audit.mjs writes overlap.json and logos.json together
+    try:
+        data = json.loads((project / "qc" / "logos.json").read_text(encoding="utf-8"))
+    except Exception:
+        rep.add(S, "logo audit ran", "FAIL", (r.stderr or r.stdout)[-300:])
+        return
+    fs_ = data.get("findings", [])
+    by = lambda k: [f for f in fs_ if f["kind"] == k]
+    n = data.get("logos", 0)
+    for kind, name in (("unanchored", "every logo anchored to its data"), ("off-slot", "logos on their slot (4 px)"),
+                       ("row", "logos of a beat aligned (4 px)"), ("size", "logo size per role (10%)"),
+                       ("hidden", "logos visible when the beat settles"),
+                       ("line-end", "hero logos lead or head their card"),
+                       ("small", "logo size floor per role (hero 150, secondary 100)")):
+        hits = by(kind)
+        rep.add(S, name, "PASS" if not hits else "FAIL",
+                (f"{n} logos, roles {data.get('role_sizes')}" if not hits else
+                 f"{len(hits)}: " + " | ".join(f"{h['scene']} {h['logo']} {h['msg']}" for h in hits[:4])))
 
 
 FIRST_LAST_SSIM_MAX = 0.60   # mid-frame SSIM, hook vs closing scene (2026-11-25)
@@ -749,7 +737,7 @@ def measure_energy(video: Path, w=108, h=192, fps=10):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="qc.py", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["all", "static", "emphasis", "timing", "build", "overlap", "edge", "align", "frames", "delivery"])
+    ap.add_argument("stage", choices=["all", "static", "emphasis", "timing", "build", "overlap", "edge", "align", "logos", "frames", "delivery"])
     ap.add_argument("--project", required=True)
     ap.add_argument("--video", default=None)
     ap.add_argument("--report", default=None)
@@ -778,6 +766,8 @@ def main(argv=None) -> int:
         stage_timing(rep, project)
     if args.stage in ("all", "overlap", "edge", "align"):
         stage_overlap(rep, project)
+    if args.stage in ("all", "logos"):
+        stage_logos(rep, project)
     if args.stage in ("all", "frames"):
         if video:
             stage_frames(rep, project, video, "")

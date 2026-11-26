@@ -1,6 +1,6 @@
----
+﻿---
 name: rollup-faceless-vertical
-description: Build a faceless 9:16 news short (1080x1920, 60-90s) from a topic, a sourced script and a voiceover, ending on an unchanged Rollup outro. Use when asked to make or fix a vertical/faceless/data-driven news short, a TikTok/Reels/Shorts explainer, a triple-hook market video, or to turn a researched story plus a VO into a rendered master. Covers the daily topic scan, sourcing and honesty rules, the script, word-timed karaoke captions, the beat plan snapped to the voice, the scene set, verification gates and the delivery encode. Runs on HyperFrames + GSAP (not Remotion) and works in any agent harness.
+description: Build a faceless 9:16 news short (1080x1920, 60-90s) from a topic, a sourced script and a voiceover, ending on an unchanged Rollup outro. Use when asked to make or fix a vertical/faceless/data-driven news short, a TikTok/Reels/Shorts explainer, a triple-hook market video, or to turn a researched story plus a VO into a rendered master. Covers the daily topic scan, sourcing and honesty rules, the script, word-timed karaoke captions, the beat plan snapped to the voice, the scene set, verification gates and the delivery encode. Runs on Remotion (React, rendered frame by frame) and works in any agent harness.
 ---
 
 # The Rollup — faceless vertical short
@@ -9,12 +9,12 @@ Turn one researched story into a 60-90 s vertical short: motion graphics, charts
 typography only, one voice, karaoke captions, a triple hook in the first three
 seconds, a frame 0 that is also the last frame, then the Rollup outro unchanged.
 
-Built for **HyperFrames** (HTML + GSAP, rendered frame by frame) and the motion
-craft in **iart.ai's motion-skills**. It is harness-agnostic: every step is a shell
+Built for **Remotion** (React + TypeScript, rendered frame by frame, template in `remotion/`,
+driven by one `film.json`) and the motion craft in **iart.ai's motion-skills**. It is harness-agnostic: every step is a shell
 command or a file, so any agent harness or a plain terminal can
 run it.
 
-- HyperFrames: https://github.com/heygen-com/hyperframes
+- Remotion: https://www.remotion.dev
 - Motion skills (short-form craft, data animation): https://github.com/iart-ai/motion-skills
 - Marketing skills (hooks, AI tells, pacing): https://github.com/coreyhaines31/marketingskills
 
@@ -64,8 +64,9 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ./setup.sh
 ```
 
-Setup is idempotent and stays inside `.tools/`, `.venv/` and `node_modules/`. It
-needs no admin rights and does not change the system PATH. Involve the user only
+Setup is idempotent and stays inside `.tools/`, `.venv/` and `remotion/node_modules/`. It
+installs portable Node into `.tools/node`, runs `npm ci` in `remotion/` (lockfile-pinned Remotion 4.0.547)
+and downloads Remotion's own headless Chrome (`remotion browser ensure`). It needs no admin rights and does not change the system PATH. Involve the user only
 when something strictly requires them, and say exactly why:
 
 - An API key (copy `.env.example` to `.env` and fill `ELEVENLABS_API_KEY`) when
@@ -94,16 +95,16 @@ source .tools/env.sh
 2  research     research.md      primary sources, every number dated
 3  script       script.md        195-215 words, triple hook, loop line
 4  voice        audio.md         the VO you were given, or TTS; 61-81 s gate
-5  transcribe   this file        hyperframes transcribe -> transcript.json
+5  transcribe   transcribe.mjs    whisper.cpp via Remotion -> transcript.json
 6  beats        beats.py          every scene snapped to its anchor word
-7  captions     captions.py       word-timed pages, karaoke highlight
-8  scenes       scenes.py         one sub-composition per beat
-9  check        hyperframes       check --json, fix every error
-9b overlap      overlap.mjs       dense box audit: text, logos, captions, caret, safe zone
-10 snapshot     hyperframes       look at the frames before encoding
-11 render       hyperframes       VO segment -> master.mp4
+7  captions     captions.py       word-timed pages -> skill_captions.json (SkillCaptions.tsx)
+8  film         build_film.py     spec + beats -> film.json + public/ (Remotion props)
+9  check        qc.py build       tsc + film.json integrity
+9b overlap      qc.py overlap     dom_audit.mjs: [data-box] audit on real stills
+10 stills       stills.mjs        look at the frames before rendering
+11 render       render.py         remotion render --gl=angle + yuv420p CRF re-encode
 12 outro        ffmpeg            append the outro unchanged, letterboxed
-13 encode       encode.py         measured CPU/GPU choice, verified output
+13 encode       encode.py finish  outro append, verified output
 14 qc           qc.md             the gates, with the numbers in the report
 ```
 
@@ -119,7 +120,7 @@ mkdir -p work/short && cd work/short
 #    you supply: assets/vo.mp3, script.txt, spec.json (see references/)
 
 # 2. voice -> timings
-npx --no-install hyperframes transcribe assets/vo.mp3 --model small.en --json
+node <skill>/scripts/transcribe.mjs --audio assets/vo.mp3 --out transcript.json --model small.en
 
 # 2b. real word onsets: forced alignment of the VO
 python <skill>/scripts/align_vo.py --audio assets/vo.mp3 \
@@ -134,32 +135,30 @@ python <skill>/scripts/captions.py --transcript transcript.json --out . --config
 python <skill>/scripts/audio_prep.py --project .
 
 # 5. the picture
-python <skill>/scripts/scenes.py --spec spec.json --beats beats.resolved.json --out .
+python <skill>/scripts/build_film.py --spec spec.json --beats beats.resolved.json --out .
 
 # 6. verify, look, render
 python <skill>/scripts/qc.py static --project .        # 0.2 s: timings, counters, captions, closing != hook
 python <skill>/scripts/qc.py timing --project .        # 2 s: caption drift vs align.json, SFX budget
-npx --no-install hyperframes lint                                   # 3.5 s: structural errors
-python <skill>/scripts/qc.py build --project .         # 18 s: the full check
-python <skill>/scripts/qc.py overlap --project .       # 5-10 s: element-box collisions, every 0.1 s
-npx --no-install hyperframes snapshot --at 0,3,12,30,58,76 --keep -o shots
-npx --no-install hyperframes render --quality draft -w 8 -o out/draft.mp4
+python <skill>/scripts/qc.py build --project .         # tsc + film.json integrity
+python <skill>/scripts/qc.py overlap --project .       # element-box collisions, logo anchoring (real stills)
+node <skill>/scripts/stills.mjs --project . --at 0,3,12,30,58,76
+python <skill>/scripts/render.py --project . --draft --out out/draft.mp4
 python <skill>/scripts/qc.py frames --project . --video out/draft.mp4
-npx --no-install hyperframes render --quality delivery -w 8 -o renders/master.mp4
+python <skill>/scripts/render.py --project . --out renders/master.mp4   # --gl=angle, concurrency, CRF re-encode
 
 # 7. outro + delivery + the last gate
 python <skill>/scripts/encode.py finish --src renders/master.mp4 --out final.mp4
 python <skill>/scripts/qc.py delivery --project . --video final.mp4
 ```
 
-`<skill>` is this folder. Set `HYPERFRAMES_NO_TELEMETRY=1`,
-`HYPERFRAMES_SKIP_SKILLS=1` and `HYPERFRAMES_NO_UPDATE_CHECK=1` before CLI calls.
+`<skill>` is this folder. `render.py` and `stills.mjs` take the project folder (film.json + public/).
 
 ## Runtime gates
 
 | Gate | Value | Why |
 |---|---|---|
-| Voiceover | **61-81 s** | hard stop above 81 s; never time-stretch |
+| Voiceover | **61-81 s** (`ending: designed`), **61-89 s** (`ending: none`) | hard stop above the limit; never time-stretch. With no outro the VO is the film, so it may run to 89 s and the total stays under 90 s |
 | Total with outro | **> 60 s and < 90 s** | platform window; target max 89 s |
 | Script length | 195-215 words | measured at 69-79 s of VO |
 | Aspect / fps | 1080x1920, 30 fps | vertical, platform native |
@@ -169,13 +168,12 @@ python <skill>/scripts/qc.py delivery --project . --video final.mp4
 | Motion energy | mean frame difference **> 1.4** | below this the film reads as a slideshow |
 | Colour | **> 2%** of pixels chromatic | below this it reads as grey |
 
-If the VO comes in over 81 s: **stop and report it**. Do not speed it up, do not cut
+If the VO comes in over its limit (81 s with an outro, 89 s with `ending: none`): **stop and report it**. Do not speed it up, do not cut
 the outro, do not trim words you did not write.
 
 ## The geometry you must use
 
-Measured from `hyperframes check` on 1080x1920 — these are the numbers the CLI
-enforces, not preferences. The three platforms' safe areas do not agree, and the
+Measured on 1080x1920 — these are the numbers `qc.py overlap` enforces, not preferences. The three platforms' safe areas do not agree, and the
 intersection is far tighter than the "top 180 / bottom 384" rule of thumb:
 
 ```
@@ -187,7 +185,13 @@ y  288 .. 1248  is the only band any text may occupy
 - `y < 288` is the Shorts/TikTok top chrome. Nothing readable there.
 - `y > 1248` is the caption bar, handle and action rail. Nothing readable there.
 - `x > 780` below y 840 is the like/comment rail.
-- Caption band: `left 120, width 660, top ~1116, height ~124`.
+- Caption band: `left 120, width 660, top ~1100, height ~112` when a disclaimer sits under it
+  (`top ~1116, height ~124` without one).
+- Beat text starts at `top 300`: Barlow's line box rises about 6 px above its `top`, so
+  `top 292` measures 286 and trips the Shorts top edge.
+- An always-on disclaimer (`spec.disclaimer`) sits at `top 1216`, 28 px Barlow Condensed,
+  30 px line, one line, under the caption band and above the 1248 floor. 28 px is the
+  phone type floor; the condensed face is what keeps a 60-character line inside 660 px.
 
 A hook box may sit at y 292; a chart may run to y 1040; a source line at y 1032; the
 caption band below that. Use `data-layout-allow-safe-zone` only when a deliberate
@@ -208,6 +212,7 @@ decoration is, how data is drawn and which motion is guaranteed — not just col
 | `broadcast` | a light sweep every ~1.9 s | solid fills, live cap | a broadcast package |
 | `terminal` | a scrolling ticker, a blinking cursor | segmented cells | a live market feed |
 | `poster` | two counter-travelling rotated bars | tall printed blocks | a designed poster |
+| `harvest` | falling leaves, a travelling plaid runner | rounded gradient bars | a warm seasonal card |
 
 Build all three from one spec, then watch each and keep the one that earns the second
 look. Details and the fourth-theme recipe: `references/themes.md`.
@@ -232,8 +237,12 @@ bug is on for the whole VO and off for the outro.
 ## House rules that are not style preferences
 
 - **No faces, no photos of people.** Names appear as type. A person is a credit line.
-- **A named brand shows its logo**, or its text label at the same box. Never a
-  recoloured mark: if a dark wordmark is invisible, put a light chip behind it.
+- **A named brand shows its logo**, or its text label at the same box, on a
+  transparent background that reads on the dark plate: the brand's own reversed file; failing that, the downloaded mark with its
+  single dark ink (a black or near-black wordmark) set to white, which is the reversed
+  colourway brands use on dark surfaces. Shapes and brand-colour parts never change,
+  and the edit is recorded in the manifest `notes`. A light chip
+  is the fallback only when neither exists.
 - **No causal claims.** Two things on the same day are joined with "same day" or
   "and". Never draw an arrow from an event to a price.
 - **Honest labels.** A 4% down day is a selloff, not a crash. Forecasts get a dashed
@@ -244,15 +253,26 @@ bug is on for the whole VO and off for the outro.
   `Source: Yahoo Finance, Nov 25 2026 11:18am ET`.
 - **No em dashes, no hashtags, no handles on screen.**
 - **No spoken call to action.** The outro is the call to action.
+- **Every logo is anchored to the data it names, at hero size.** The brand a card is
+  about is a hero mark (optical size 160 px: Tesla 160x160, CME 408x63) that leads its
+  step frame from a left column or heads its counter row, stack or quote card; a second
+  mark beside a chip is secondary (112 px). Never a small mark tacked onto the end of a
+  text line. One slot rule per element type, one optical size per role, a shared column
+  or edge for several logos in a beat (`references/look.md`, "Logo anchoring").
+  `qc.py logos` fails a logo that is unanchored, off its slot by more than 4 px,
+  misaligned with its beat's other logos by more than 4 px, more than 10% off its role's
+  size, under its role floor (hero 150, secondary 100) or a hero on a line end.
 - **Logos are transparent, and the reversed file beats a chip.** Prefer the brand's
   own transparent SVG/PNG that reads on the dark plate (its white/reversed version);
-  then a transparent dark mark on a light chip; a file with a solid background last.
+  then the same downloaded mark with its single dark ink set to white (a new `-white`
+  or `-light` key, the original kept); then a transparent dark mark on a light chip;
+  a file with a solid background last.
   `node scripts/logo_audit.mjs --write` records `transparent` / `on_dark` in the
-  manifest, `logos.py resolve` ranks by it, and `scenes.py` places `on_dark` marks
-  bare. Never recolour to get there; removing a solid background from a downloaded
+  manifest, `logos.py resolve` ranks by it, and `build_film.py` places `on_dark` marks
+  bare. Only the one-ink-to-white change is allowed; removing a solid background from a downloaded
   file is a last resort, only when the cut is clean, and it is noted in the manifest.
 - **Logos must be downloaded, never created.** Never draw, trace, approximate or
-  generate a brand mark, and never recolour or stretch a real one. Fetch it from the
+  generate a brand mark, and never stretch a real one or change its shapes or brand colours. Fetch it from the
   brand's own press kit, or from Wikimedia Commons, and record the URL. If no file can
   be obtained, the beat renders the brand's *name* in type and says so. This is not a
   preference: a hand-made logo is a false claim about someone else's trademark, and it
@@ -278,7 +298,7 @@ scripts/
   beats.py          transcript -> every scene snapped to its anchor word
   captions.py       transcript -> word-timed karaoke captions composition
   align_script.py   spoken script vs ASR -> auditable text fixes, timings untouched
-  scenes.py         spec.json -> index.html + one sub-composition per beat
+  build_film.py     spec.json -> film.json + public/ (Remotion template in remotion/)
   encode.py         measured CPU/GPU delivery encode, with output verification
   logos.py          the persistent logo library (manifest, ink measurement)
   sfx.py            the persistent SFX library (manifest, licences, levels)
@@ -342,6 +362,17 @@ user to install Node, Python, ffmpeg, or a browser — run setup instead.
   beat: real and downloaded (never generated), source recorded in
   `backgrounds/manifest.json`, 60-75% black tint, slight blur, slow push-in, under
   the theme layers. Spec key `bg`.
+* **The background must match the segment's spoken topic**: the photo shows what that
+  beat says (the company, the place, the event, the market move it names), not a generic
+  subject photo reused for a year (an ATM behind "2021, Tesla, El Salvador" is off-topic).
+  Spec keys `bg_topic` (the spoken words the photo depicts) and `bg_why` (one line);
+  `qc.py emphasis` fails a beat whose `bg_topic` words are not spoken in it. List every
+  segment's background with its reason in the project's SOURCES.md.
+* **No food photos as backgrounds unless the user asks** (turkey, pie, dinner tables,
+  spreads, harvest produce), even on a holiday topic: show the holiday through a place
+  or object instead (Plymouth Rock, the Mayflower II) or what the beat says (a $100 bill,
+  a market chart). `qc.py emphasis` fails a food background unless the spec sets
+  `"food_bg_ok": true`.
 * **Logos are anchored to the dialogue**: a logo enters on its spoken name
   (`logo_say`) and pulses once; it is transparent (on-dark file preferred, chip
   only for dark marks).
@@ -361,7 +392,7 @@ user to install Node, Python, ffmpeg, or a browser — run setup instead.
   `data-align-to="#mark"` and is centred on it with `left: x; transform: translateX(-50%)`
   from the same value-to-x function as the mark; labels of one scale share one
   baseline (`data-baseline-group`) and only move to a second row when they would
-  collide. `overlap.mjs` checks 3 px centring, 4 px shared edge (`data-align-group`),
+  collide. `dom_audit.mjs` checks 3 px centring, 4 px shared edge (`data-align-group`),
   3 px baseline (`qc.py overlap`/`align`). Numbers that roll use `tabular-nums`.
 * **Gauge is big**: 740 x 112 px track, 40 px tick labels, 168 px value.
 * **Whooshes on transitions, one impact.** Every scene change gets a real whoosh
@@ -380,7 +411,7 @@ user to install Node, Python, ffmpeg, or a browser — run setup instead.
   a preserved aspect ratio; never stretch an SVG that carries point markers
   (`preserveAspectRatio="none"` turns dots into ovals). `qc.py overlap` FAILS any
   visible SVG circle whose box is not square within 1 px.
-* **Timeline rail and dots share one centre x** (`STEP_CX` in scenes.py): rail
+* **Timeline rail and dots share one centre x** (`STEP_CX` in build_film.py): rail
   `left = cx - railW/2`, dot `left = cx - dot/2` (border-box). The rail runs from
   the first dot's centre to the last dot's centre only, so it never crosses the
   source line. Dots carry `data-align-to="#steprail" data-align-tol="1"`;

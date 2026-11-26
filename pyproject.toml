@@ -1,7 +1,7 @@
 [project]
 name = "rollup-faceless-vertical"
 version = "1.0.0"
-description = "The Rollup faceless 9:16 news-short pipeline (HyperFrames + GSAP)."
+description = "The Rollup faceless 9:16 news-short pipeline (Remotion)."
 requires-python = ">=3.11"
 dependencies = [
     "num2words>=0.5.13",

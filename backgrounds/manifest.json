@@ -184,6 +184,399 @@
       "artist": "Federalreserve",
       "downloaded": "2026-11-25",
       "generated": false
+    },
+    {
+      "id": "roast-turkey",
+      "file": "backgrounds/roast-turkey.jpg",
+      "tags": [
+        "thanksgiving",
+        "turkey",
+        "hook"
+      ],
+      "title": "File:Roast turkey from fall season.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Roast_turkey_from_fall_season.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Roast_turkey_from_fall_season.jpg/1920px-Roast_turkey_from_fall_season.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 2.0",
+      "artist": "Jim, the Photographer",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "thanksgiving-table",
+      "file": "backgrounds/thanksgiving-table.jpg",
+      "tags": [
+        "thanksgiving",
+        "dinner"
+      ],
+      "title": "File:Thanksgiving dinner table (49097636093).jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Thanksgiving_dinner_table_(49097636093).jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Thanksgiving_dinner_table_%2849097636093%29.jpg/1920px-Thanksgiving_dinner_table_%2849097636093%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 2.0",
+      "artist": "Helena Jacoba",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "casascius-coin-2011",
+      "file": "backgrounds/casascius-coin-2011.jpg",
+      "tags": [
+        "bitcoin",
+        "2011"
+      ],
+      "title": "File:25 BTC Gold Casascius coin 2011 by Gage Skidmore.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:25_BTC_Gold_Casascius_coin_2011_by_Gage_Skidmore.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/25_BTC_Gold_Casascius_coin_2011_by_Gage_Skidmore.jpg/1920px-25_BTC_Gold_Casascius_coin_2011_by_Gage_Skidmore.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 3.0",
+      "artist": "Gage Skidmore",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "mtgox-office-shibuya",
+      "file": "backgrounds/mtgox-office-shibuya.jpg",
+      "tags": [
+        "mt. gox",
+        "tokyo",
+        "exchange"
+      ],
+      "title": "File:Cross Office Shibuya Medio 2014-03-02.JPG",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Cross_Office_Shibuya_Medio_2014-03-02.JPG",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Cross_Office_Shibuya_Medio_2014-03-02.JPG/1920px-Cross_Office_Shibuya_Medio_2014-03-02.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "artist": "Asanagi",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "cme-center",
+      "file": "backgrounds/cme-center.jpg",
+      "tags": [
+        "cme",
+        "futures",
+        "chicago"
+      ],
+      "title": "File:Cme building aerial view.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Cme_building_aerial_view.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Cme_building_aerial_view.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY-SA 3.0",
+      "artist": "CME Group/Henry Delforn/Allan Schoenberg",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "bitcoin-atm-prague",
+      "file": "backgrounds/bitcoin-atm-prague.jpg",
+      "tags": [
+        "bitcoin",
+        "atm"
+      ],
+      "title": "File:Bitcoin ATM Prague.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Bitcoin_ATM_Prague.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Bitcoin_ATM_Prague.jpg/1920px-Bitcoin_ATM_Prague.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "artist": "Perituss",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "covid-lockdown-lisbon",
+      "file": "backgrounds/covid-lockdown-lisbon.jpg",
+      "tags": [
+        "covid",
+        "lockdown"
+      ],
+      "title": "File:Empty Praça do Comércio during the COVID-19 lockdown, Lisbon, Portugal julesvernex2.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Empty_Pra%C3%A7a_do_Com%C3%A9rcio_during_the_COVID-19_lockdown,_Lisbon,_Portugal_julesvernex2.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Empty_Pra%C3%A7a_do_Com%C3%A9rcio_during_the_COVID-19_lockdown%2C_Lisbon%2C_Portugal_julesvernex2.jpg/1920px-Empty_Pra%C3%A7a_do_Com%C3%A9rcio_during_the_COVID-19_lockdown%2C_Lisbon%2C_Portugal_julesvernex2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "artist": "Jules Verne Times Two",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "bitcoin-atm-el-zonte",
+      "file": "backgrounds/bitcoin-atm-el-zonte.jpg",
+      "tags": [
+        "el salvador",
+        "bitcoin beach",
+        "atm"
+      ],
+      "title": "File:Cajero Bitcoin El Zonte, El Salvador.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Cajero_Bitcoin_El_Zonte,_El_Salvador.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Cajero_Bitcoin_El_Zonte%2C_El_Salvador.jpg/1920px-Cajero_Bitcoin_El_Zonte%2C_El_Salvador.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "artist": "Karlalhdz",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "ftx-arena-miami",
+      "file": "backgrounds/ftx-arena-miami.jpg",
+      "tags": [
+        "ftx",
+        "miami"
+      ],
+      "title": "File:FTX Arena Downtown Miami - But not for long - 11 November 2022.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:FTX_Arena_Downtown_Miami_-_But_not_for_long_-_11_November_2022.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/FTX_Arena_Downtown_Miami_-_But_not_for_long_-_11_November_2022.jpg/1920px-FTX_Arena_Downtown_Miami_-_But_not_for_long_-_11_November_2022.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 2.0",
+      "artist": "Phillip Pessar",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "pumpkin-harvest",
+      "file": "backgrounds/pumpkin-harvest.jpg",
+      "tags": [
+        "thanksgiving",
+        "harvest",
+        "autumn"
+      ],
+      "title": "File:Pie Pumpkins ready for harvest near Princeville, Illinois USA.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Pie_Pumpkins_ready_for_harvest_near_Princeville,_Illinois_USA.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Pie_Pumpkins_ready_for_harvest_near_Princeville%2C_Illinois_USA.jpg/1920px-Pie_Pumpkins_ready_for_harvest_near_Princeville%2C_Illinois_USA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "artist": "Robert Haugland",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "bitcoin-mining-farm",
+      "file": "backgrounds/bitcoin-mining-farm.jpg",
+      "tags": [
+        "bitcoin",
+        "mining",
+        "halving"
+      ],
+      "title": "File:Bitcoin mining farm.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Bitcoin_mining_farm.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Bitcoin_mining_farm.jpg/1920px-Bitcoin_mining_farm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 2.0",
+      "artist": "Marko Ahtisaari",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "autumn-mountain",
+      "file": "backgrounds/autumn-mountain.jpg",
+      "tags": [
+        "autumn",
+        "peak"
+      ],
+      "title": "File:Autumn leaves, Talcott Mountain State Park.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Autumn_leaves,_Talcott_Mountain_State_Park.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Autumn_leaves%2C_Talcott_Mountain_State_Park.jpg/1920px-Autumn_leaves%2C_Talcott_Mountain_State_Park.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 3.0",
+      "artist": "Ragesoss",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "wall-street-sign",
+      "file": "backgrounds/wall-street-sign.jpg",
+      "tags": [
+        "wall street",
+        "etf"
+      ],
+      "title": "File:Wall Street Sign (5899884048).jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Wall_Street_Sign_(5899884048).jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Wall_Street_Sign_%285899884048%29.jpg/1920px-Wall_Street_Sign_%285899884048%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 2.0",
+      "artist": "Alex Proimos from Sydney, Australia",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "bitcoin-and-dollars",
+      "file": "backgrounds/bitcoin-and-dollars.jpg",
+      "tags": [
+        "bitcoin",
+        "dollars",
+        "record"
+      ],
+      "title": "File:$10,000 in $100 USD bills with 25 BTC Gold Casascius coin by Gage Skidmore.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:$10,000_in_$100_USD_bills_with_25_BTC_Gold_Casascius_coin_by_Gage_Skidmore.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/%2410%2C000_in_%24100_USD_bills_with_25_BTC_Gold_Casascius_coin_by_Gage_Skidmore.jpg/1920px-%2410%2C000_in_%24100_USD_bills_with_25_BTC_Gold_Casascius_coin_by_Gage_Skidmore.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 3.0",
+      "artist": "Gage Skidmore",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "bitcoin-atm-wroclaw",
+      "file": "backgrounds/bitcoin-atm-wroclaw.jpg",
+      "tags": [
+        "bitcoin",
+        "atm",
+        "today"
+      ],
+      "title": "File:Bitcoin ATM Wrocław (2026-01-04).jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Bitcoin_ATM_Wroc%C5%82aw_(2026-01-04).jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Bitcoin_ATM_Wroc%C5%82aw_%282026-01-04%29.jpg/1920px-Bitcoin_ATM_Wroc%C5%82aw_%282026-01-04%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "artist": "Olgierd Rudak",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "antique-clock",
+      "file": "backgrounds/antique-clock.jpg",
+      "tags": [
+        "clock",
+        "time"
+      ],
+      "title": "File:Antique clock face (38629353140).jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Antique_clock_face_(38629353140).jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Antique_clock_face_%2838629353140%29.jpg/1920px-Antique_clock_face_%2838629353140%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 2.0",
+      "artist": "Thomas Quine",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "thanksgiving-dinner-ewing",
+      "file": "backgrounds/thanksgiving-dinner-ewing.jpg",
+      "tags": [
+        "thanksgiving",
+        "dinner",
+        "closing"
+      ],
+      "title": "File:2019-11-28 14 40 55 A dinner table laid out for Thanksgiving Dinner in the Parkway Village section of Ewing Township, Mercer County, New Jersey.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:2019-11-28_14_40_55_A_dinner_table_laid_out_for_Thanksgiving_Dinner_in_the_Parkway_Village_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/2019-11-28_14_40_55_A_dinner_table_laid_out_for_Thanksgiving_Dinner_in_the_Parkway_Village_section_of_Ewing_Township%2C_Mercer_County%2C_New_Jersey.jpg/1920px-2019-11-28_14_40_55_A_dinner_table_laid_out_for_Thanksgiving_Dinner_in_the_Parkway_Village_section_of_Ewing_Township%2C_Mercer_County%2C_New_Jersey.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "artist": "Famartin",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "pumpkin-pie",
+      "file": "backgrounds/pumpkin-pie.jpg",
+      "tags": [
+        "thanksgiving",
+        "pie"
+      ],
+      "title": "File:Pumpkin Pie.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Pumpkin_Pie.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Pumpkin_Pie.jpg/1920px-Pumpkin_Pie.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "artist": "Peggy Greb",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "tesla-gigafactory-texas-2021",
+      "file": "backgrounds/tesla-gigafactory-texas-2021.jpg",
+      "tags": [
+        "tesla",
+        "2021",
+        "factory"
+      ],
+      "title": "File:Gigafactory Texas Construction North Elevation July 2021.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Gigafactory_Texas_Construction_North_Elevation_July_2021.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Gigafactory_Texas_Construction_North_Elevation_July_2021.jpg",
+      "license": "CC BY 4.0",
+      "artist": "Larry D. Moore",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "bull-bear-frankfurt",
+      "file": "backgrounds/bull-bear-frankfurt.jpg",
+      "tags": [
+        "bear market",
+        "bull and bear",
+        "stock exchange",
+        "cycle"
+      ],
+      "title": "File:Bulle und Bär Frankfurt.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Bulle_und_B%C3%A4r_Frankfurt.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/4/45/Bulle_und_B%C3%A4r_Frankfurt.jpg",
+      "license": "CC BY-SA 2.5",
+      "artist": "Eva K.",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "bear-sculpture-shenzhen",
+      "file": "backgrounds/bear-sculpture-shenzhen.jpg",
+      "tags": [
+        "bear market",
+        "drawdown",
+        "stock exchange"
+      ],
+      "title": "File:Bear sculpture outside Shenzhen Stock Exchange, around the cow sculpture 1 (40984980445).jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Bear_sculpture_outside_Shenzhen_Stock_Exchange,_around_the_cow_sculpture_1_(40984980445).jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Bear_sculpture_outside_Shenzhen_Stock_Exchange%2C_around_the_cow_sculpture_1_%2840984980445%29.jpg/1920px-Bear_sculpture_outside_Shenzhen_Stock_Exchange%2C_around_the_cow_sculpture_1_%2840984980445%29.jpg",
+      "license": "CC BY 2.0",
+      "artist": "Stang_wm",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "hundred-dollar-bill",
+      "file": "backgrounds/hundred-dollar-bill.jpg",
+      "tags": [
+        "dollars",
+        "$100",
+        "money"
+      ],
+      "title": "File:Hundred dollar bill 01.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Hundred_dollar_bill_01.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Hundred_dollar_bill_01.jpg",
+      "license": "Public domain",
+      "artist": "Revisorweb",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "plymouth-rock-1620",
+      "file": "backgrounds/plymouth-rock-1620.jpg",
+      "tags": [
+        "thanksgiving",
+        "pilgrims",
+        "1620",
+        "history"
+      ],
+      "title": "File:Plymouth Rock, Plymouth, MA, jjron 03.05.2012.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Plymouth_Rock,_Plymouth,_MA,_jjron_03.05.2012.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Plymouth_Rock%2C_Plymouth%2C_MA%2C_jjron_03.05.2012.jpg/3840px-Plymouth_Rock%2C_Plymouth%2C_MA%2C_jjron_03.05.2012.jpg",
+      "license": "GFDL 1.2",
+      "artist": "jjron",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "stock-charts-monitor",
+      "file": "backgrounds/stock-charts-monitor.jpg",
+      "tags": [
+        "market",
+        "chart",
+        "volatility"
+      ],
+      "title": "File:Stock market charts illustration.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Stock_market_charts_illustration.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/4/47/Stock_market_charts_illustration.jpg",
+      "license": "CC0",
+      "artist": "Unknown author",
+      "downloaded": "2026-11-26",
+      "generated": false
+    },
+    {
+      "id": "mayflower-ii-plymouth",
+      "file": "backgrounds/mayflower-ii-plymouth.jpg",
+      "tags": [
+        "thanksgiving",
+        "pilgrims",
+        "mayflower"
+      ],
+      "title": "File:Mayflower at Twilight - Plymouth, Massachusetts, USA - August 13, 2015 01.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Mayflower_at_Twilight_-_Plymouth,_Massachusetts,_USA_-_August_13,_2015_01.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Mayflower_at_Twilight_-_Plymouth%2C_Massachusetts%2C_USA_-_August_13%2C_2015_01.jpg/3840px-Mayflower_at_Twilight_-_Plymouth%2C_Massachusetts%2C_USA_-_August_13%2C_2015_01.jpg",
+      "license": "CC BY 4.0",
+      "artist": "Giorgio Galeotti",
+      "downloaded": "2026-11-26",
+      "generated": false
     }
   ]
 }

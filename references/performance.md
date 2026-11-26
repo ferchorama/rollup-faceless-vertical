@@ -81,12 +81,12 @@ gate was run too late**. Run them cheap to expensive:
 
 ```bash
 python scripts/qc.py static --project .        # 0.2 s   timings, counters, captions
-npx hyperframes lint                           # 3.5 s   structural errors, no browser
+npx remotion lint                           # 3.5 s   structural errors, no browser
 python scripts/qc.py build --project .         # 18 s    the full check
-npx hyperframes snapshot --at 0,30,60          # 10 s    look at it
-npx hyperframes render --quality draft         # 90 s    motion and pacing
+npx stills.mjs --at 0,30,60          # 10 s    look at it
+npx render.py --quality draft         # 90 s    motion and pacing
 python scripts/qc.py frames --project . --video draft.mp4
-npx hyperframes render --quality delivery      # 95 s    only after draft looks right
+npx render.py --quality delivery      # 95 s    only after draft looks right
 python scripts/qc.py delivery --project . --video master.mp4
 ```
 
@@ -114,9 +114,9 @@ slower is visible instead of remembered.
 
 | Stage | Time | Note |
 |---|---|---|
-| scenes.py, static QC | <1 s each | never the bottleneck |
-| hyperframes lint | ~3.5 s | |
-| qc.py overlap (overlap.mjs, 0.1 s step) | ~5-8 s per variant | cheap; run it before every render instead of judging stills |
+| build_film.py, static QC | <1 s each | never the bottleneck |
+| remotion lint | ~3.5 s | |
+| qc.py overlap (dom_audit.mjs, 0.1 s step) | ~5-8 s per variant | cheap; run it before every render instead of judging stills |
 | qc.py build | ~27 s per variant | skip on a re-render when only CSS positions changed |
 | delivery render, -w 8 --browser-gpu | A 109 s, B 117 s, C 131 s (capture 96-116 s) | capture dominates; scanline/halftone themes cost ~10-20% more |
 | render audio pass | 8-9 s | |
@@ -128,15 +128,36 @@ Where the wall-clock time actually goes:
    does this in seconds; run it first.
 2. Logo sourcing (Wikimedia 429 rate limits, wrong-brand library entries). Cap logo
    hunting at about 5 minutes per job; log gaps and move on.
-3. Full re-renders. Use `hyperframes snapshot --at <t>` (about 10 s) to confirm a fix
+3. Full re-renders. Use stills.mjs --at <t>` (about 10 s) to confirm a fix
    before committing to a full render. Always snapshot the moments you changed first.
-4. overlap.mjs must load fonts over http; with file:// it falls back to system fonts
+4. dom_audit.mjs must load fonts over http; with file:// it falls back to system fonts
    and can miss a two-line wrap.
-5. Killing a render by name ("hyperframes") also kills its chrome-headless-shell
+5. Killing a render by name ("remotion") also kills its chrome-headless-shell
    workers; that is expected.
 6. Wikimedia: API and thumbs rate-limit (429) quickly. Retry with 8/16/24 s back-off,
    and wait 3 s between files.
 
 Render-speed options (`--workers auto`, `--gpu`, `--experimental-fast-capture`, draft
-quality, smaller images, `hyperframes doctor`): see tools.md section 6. All UNPROVEN
+quality, smaller images, `remotion doctor`): see tools.md section 6. All UNPROVEN
 here except `--browser-gpu`.
+
+## Notes from a three-variant build (86 s VO, 2585 frames)
+
+| Step | Time |
+|---|---|
+| `make_variants`-style rebuild of 3 variants (captions, audio_prep, scenes) | ~60 s |
+| `qc.py static` + `overlap` + `build`, per variant | ~75 s |
+| `qc.py emphasis` + `timing` + `edge` + `align`, per variant | ~50 s |
+| stills.mjs, 21 stills | ~40 s per variant |
+| `render --quality delivery -w 8 --browser-gpu` | 205-215 s render, 211-228 s wall, per variant |
+| ending-none trim + `frames` + `delivery` | ~20 s per variant |
+| `qc.py all --video` on the final | ~82 s per variant |
+| `qc.py logos` (dom_audit.mjs, one seek per beat) | ~8 s per variant |
+
+* The bottleneck before rendering is `check` (inside `qc.py build`, ~60 s each). Run
+  `static` and `overlap` first and only run `build` once they pass.
+* A snapshot pass over three variants can exceed a single tool call. Run it in the
+  background and read the sheet when it finishes.
+* Render the variants one after another in one background script that also trims,
+  fades and runs `frames` and `delivery`; three GPU renders in parallel compete for the
+  same encoder and are not faster.

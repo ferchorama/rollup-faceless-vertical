@@ -1,4 +1,4 @@
-"""Resolve skill-local tools (ffmpeg, ffprobe, node, npx, hyperframes, venv Python).
+"""Resolve skill-local tools (ffmpeg, ffprobe, node, npx, remotion, venv Python).
 
 Scripts should call tooling.activate() early so subprocess calls can use short names
 like 'ffmpeg' and 'node'. Nothing here assumes a global install.
@@ -74,7 +74,7 @@ def _bin_candidates() -> list[Path]:
         root / ".venv" / ("Scripts" if os.name == "nt" else "bin"),
         root / ".rollup-intro-env" / "venv" / ("Scripts" if os.name == "nt" else "bin"),
         root / ".rollup-intro-env" / "tools" / "ffmpeg" / "bin",
-        root / "node_modules" / ".bin",
+        root / "remotion" / "node_modules" / ".bin",
         *extras,
     ]
 
@@ -87,12 +87,7 @@ def activate() -> None:
     bins = [str(p) for p in _bin_candidates() if p.is_dir()]
     if bins:
         os.environ["PATH"] = os.pathsep.join(bins + [os.environ.get("PATH", "")])
-    os.environ.setdefault("HYPERFRAMES_NO_TELEMETRY", "1")
-    os.environ.setdefault("HYPERFRAMES_SKIP_SKILLS", "1")
-    os.environ.setdefault("HYPERFRAMES_NO_UPDATE_CHECK", "1")
-    pw = tools_dir() / "playwright"
-    if pw.is_dir():
-        os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(pw))
+    os.environ.setdefault("REMOTION_TELEMETRY", "0")
     cache = tools_dir() / "cache"
     if cache.is_dir():
         os.environ.setdefault("XDG_CACHE_HOME", str(cache))
@@ -187,35 +182,18 @@ def venv_python() -> Path:
     return Path(sys.executable)
 
 
-def hyperframes_cmd() -> list[str]:
-    """Local HyperFrames CLI (pinned in package.json). Never calls a global npx package."""
+def remotion_dir() -> Path:
+    return skill_root() / "remotion"
+
+
+def remotion_cmd() -> list[str]:
+    """Local Remotion CLI (pinned in remotion/package.json), run by the skill's own Node."""
     if not _ACTIVATED:
         activate()
-    root = skill_root()
-    if os.name == "nt":
-        shim = root / "node_modules" / ".bin" / "hyperframes.cmd"
-    else:
-        shim = root / "node_modules" / ".bin" / "hyperframes"
-    if shim.is_file():
-        return [str(shim)]
-    # package entry
-    pkg = root / "node_modules" / "hyperframes" / "package.json"
-    if pkg.is_file():
-        data = json.loads(pkg.read_text(encoding="utf-8"))
-        bin_field = data.get("bin")
-        rel = None
-        if isinstance(bin_field, str):
-            rel = bin_field
-        elif isinstance(bin_field, dict):
-            rel = bin_field.get("hyperframes") or next(iter(bin_field.values()), None)
-        if rel:
-            entry = (root / "node_modules" / "hyperframes" / rel).resolve()
-            if entry.is_file():
-                return [node(), str(entry)]
-    raise FileNotFoundError(
-        "hyperframes is not installed in this skill's node_modules. "
-        "Run setup.ps1 or ./setup.sh from the skill folder."
-    )
+    entry = remotion_dir() / "node_modules" / "@remotion" / "cli" / "remotion-cli.js"
+    if entry.is_file():
+        return [node(), str(entry)]
+    raise FileNotFoundError("Remotion is not installed. Run setup.ps1 or ./setup.sh from the skill folder.")
 
 
 def run_ffmpeg(args: list[str], **kwargs):

@@ -295,6 +295,42 @@
         "bytes": 42696
       },
       "peak_dbfs": -4.59
+    },
+    "whoosh-sword": {
+      "key": "whoosh-sword",
+      "file": "assets\\sfx\\whoosh-sword.wav",
+      "kind": "one-shot",
+      "desc": "rpg sword whoosh (myinstants)",
+      "licence": "free-to-use (myinstants)",
+      "shippable": true,
+      "source": "https://www.myinstants.com/media/sounds/zapsplat_warfare_sword_swing_fast_whoosh_metal_004.mp3",
+      "added": "2026-11-26T14:46:47Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 0.227,
+        "bytes": 43762
+      },
+      "peak_dbfs": -4.59
+    },
+    "whoosh-mail": {
+      "key": "whoosh-mail",
+      "file": "assets\\sfx\\whoosh-mail.wav",
+      "kind": "one-shot",
+      "desc": "Mail sent whoosh (myinstants)",
+      "licence": "free-to-use (myinstants)",
+      "shippable": true,
+      "source": "https://www.myinstants.com/media/sounds/mail-sent.mp3",
+      "added": "2026-11-26T14:46:48Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 0.945,
+        "bytes": 181470
+      },
+      "peak_dbfs": -4.59
     }
   },
   "policy": "Real recordings only. No synthesized or generated sounds."

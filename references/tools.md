@@ -23,7 +23,7 @@ Search order: PNG with alpha first, then SVG.
 | Simple Icons | monochrome marks only | UNPROVEN; never as a substitute for a colour brand mark |
 | cryptologos.cc | handy lookup | not a rights grant; trace back to the official source |
 
-Rules (unchanged): never recolour, redraw or fake an official mark. Prefer the reversed
+Rules: never redraw or fake an official mark, never change its shapes or brand colours (one dark ink to white is allowed when no reversed file exists). Prefer the reversed
 (on-dark) file over a chip. Removing a background is a last resort, and only if the cut is
 clean. Audit with `node scripts/logo_audit.mjs --write`.
 
@@ -46,19 +46,19 @@ context only, never an implied endorsement. Record every download in
 ## 3. Word alignment (captions and dialogue-timed emphasis)
 
 Verified today: `transcript.json` word timings drive captions and the `say` anchors in
-scenes.py.
+build_film.py.
 
 * ElevenLabs `/with-timestamps` (UNPROVEN here) returns character-level timings with the TTS
   audio; group them into words. v3 may drift, so prefer `eleven_multilingual_v2`.
 * GSAP SplitText (now free) on a paused timeline, for per-character or per-word reveals.
-  UNPROVEN in HyperFrames 0.9.94.
+  UNPROVEN in Remotion 0.9.94.
 * WhisperX on GPU, or stable-ts, as a fallback or QA aligner. MFA (Montreal Forced Aligner) is
   another option. All UNPROVEN here. If a Python tool is needed, install it in a uv venv inside
   the project.
 
 ## 4. Charts and counters must be seekable
 
-HyperFrames seeks the paused timeline frame by frame, so anything driven by
+Remotion seeks the paused timeline frame by frame, so anything driven by
 `requestAnimationFrame` or by its own timers renders wrong.
 
 * Use a GSAP number tween with `snap` for counters. Our reel counters are already GSAP and
@@ -70,9 +70,9 @@ HyperFrames seeks the paused timeline frame by frame, so anything driven by
 
 ## 5. QC (see qc.md)
 
-* `npx hyperframes check` first. UNPROVEN in 0.9.94; we use `hyperframes lint` and the build
+* `npx qc.py build` first. UNPROVEN in 0.9.94; we use `remotion lint` and the build
   checks (VERIFIED).
-* Playwright bounding boxes vs the safe zone. Our `scripts/overlap.mjs` (puppeteer-core,
+* Playwright bounding boxes vs the safe zone. Our `scripts/dom_audit.mjs` (puppeteer-core,
   VERIFIED) already does this densely.
 * axe-core colour contrast. UNPROVEN; this is a candidate future gate.
 * Loudness: two-pass ffmpeg `loudnorm` to -14 LUFS / -1 dBTP, verified with `ebur128` or
@@ -91,7 +91,7 @@ a platform UI (e.g. TikTok's right rail) needs extra room.
 
 ## 6. Render speed (see performance.md)
 
-VERIFIED: `npx --no-install hyperframes render --quality delivery -w 8 --browser-gpu`
+VERIFIED: `python scripts/render.py --project .`
 logs "hardware gpu" capture, about 1m 50s to 2m for a 77 s film on a mid-range NVIDIA GPU.
 
 Recommended, UNPROVEN here:
@@ -107,15 +107,15 @@ Recommended, UNPROVEN here:
 * Shrink source images. The backgrounds are 2-4 MB at 2400-3840 px; about 1600 px on the long
   side would be plenty under the blur.
 * Cut heavy blur, shadows and masks.
-* `npx hyperframes doctor` to check the environment.
+* `npx remotion doctor` to check the environment.
 
 ## 7. Related skills
 
-Related HyperFrames and craft skills, when they are available on the machine:
+Related Remotion and craft skills, when they are available on the machine:
 
 | Skill | Use it for |
 |---|---|
-| hyperframes, hyperframes-cli, hyperframes-registry | composition API, CLI flags, registry blocks |
+| remotion, remotion-cli, remotion-registry | composition API, CLI flags, registry blocks |
 | media-use | media handling |
 | remotion-captions | caption patterns (Remotion-based; borrow ideas, not code) |
 | cinematic-ui-ux | motion and layout ideas |

@@ -7,10 +7,10 @@ stage's duration into `timings.json` next to the project so a later run can comp
 and prints the share of the total.
 
 Stages it times (all optional, run what exists):
-  transcribe  npx hyperframes transcribe
-  check       npx hyperframes check
-  snapshot    npx hyperframes snapshot
-  render      npx hyperframes render
+  transcribe  node scripts/transcribe.mjs
+  check       qc.py build
+  snapshot    stills.mjs
+  render      render.py
   finish      concat + final encode (ffmpeg)
   qc          python qc.py all
 
@@ -29,9 +29,9 @@ import sys
 import time
 from pathlib import Path
 
-ENV = dict(os.environ, HYPERFRAMES_NO_TELEMETRY="1",
-           HYPERFRAMES_SKIP_SKILLS="1", HYPERFRAMES_NO_UPDATE_CHECK="1")
-HF = " ".join('"' + c + '"' if " " in c else c for c in tooling.hyperframes_cmd())
+ENV = dict(os.environ, REMOTION_TELEMETRY="1",
+           X="1")
+HF = " ".join('"' + c + '"' if " " in c else c for c in tooling.remotion_cmd())
 
 
 def run(cmd: str, cwd: Path) -> tuple[float, int]:

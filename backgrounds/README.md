@@ -29,6 +29,9 @@ photo turns up).
 | goldman-200-west | goldman sachs |
 | bill-ackman | ackman |
 
+No food photos as backgrounds unless the user asks for them: the turkey, pie and dinner-table
+files stay in the library for that case only (`qc.py emphasis` fails them otherwise).
+
 ## More sources
 
 See ../references/tools.md section 2: Pexels (suggested default), Pixabay, Unsplash (needs
