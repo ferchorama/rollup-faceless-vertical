@@ -1,0 +1,301 @@
+{
+  "library": "rollup-faceless-vertical",
+  "version": 1,
+  "mix_spec": {
+    "format": "wav 48 kHz stereo",
+    "peak_dbtp": "-3 to -6 for one-shots, -1 max",
+    "placement": "peak lands one frame AFTER its picture",
+    "level_over_bed": "3-6 dB"
+  },
+  "sounds": {
+    "impact": {
+      "key": "impact",
+      "file": "assets\\sfx\\impact.wav",
+      "kind": "one-shot",
+      "desc": "Sudden Impact (myinstants)",
+      "licence": "free-to-use (myinstants)",
+      "shippable": true,
+      "source": "https://www.myinstants.com/media/sounds/sudden-impact-1.mp3",
+      "added": "2026-11-25T17:43:50Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 0.726,
+        "bytes": 139542
+      },
+      "peak_dbfs": -4.59
+    },
+    "whoosh": {
+      "key": "whoosh",
+      "file": "assets\\sfx\\whoosh.wav",
+      "kind": "one-shot",
+      "desc": "Swoosh (myinstants)",
+      "licence": "free-to-use (myinstants)",
+      "shippable": true,
+      "source": "https://www.myinstants.com/media/sounds/swoosh.mp3",
+      "added": "2026-11-25T17:43:51Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 1.382,
+        "bytes": 265520
+      },
+      "peak_dbfs": -4.59
+    },
+    "tick": {
+      "key": "tick",
+      "file": "assets\\sfx\\tick.wav",
+      "kind": "one-shot",
+      "desc": "Clock tick (myinstants)",
+      "licence": "free-to-use (myinstants)",
+      "shippable": true,
+      "source": "https://www.myinstants.com/media/sounds/clock-tick.mp3",
+      "added": "2026-11-25T17:44:39Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 3.109,
+        "bytes": 596982
+      },
+      "peak_dbfs": -4.58
+    },
+    "pop": {
+      "key": "pop",
+      "file": "assets\\sfx\\pop.wav",
+      "kind": "one-shot",
+      "desc": "Cartoon Pop (myinstants)",
+      "licence": "free-to-use (myinstants)",
+      "shippable": true,
+      "source": "https://www.myinstants.com/media/sounds/pop_1.mp3",
+      "added": "2026-11-25T17:44:05Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 0.368,
+        "bytes": 70788
+      },
+      "peak_dbfs": -4.58
+    },
+    "riser": {
+      "key": "riser",
+      "file": "assets\\sfx\\riser.wav",
+      "kind": "one-shot",
+      "desc": "Cinematic Suspense Riser (myinstants)",
+      "licence": "free-to-use (myinstants)",
+      "shippable": true,
+      "source": "https://www.myinstants.com/media/sounds/cinematic-suspense-riser.mp3",
+      "added": "2026-11-25T17:43:52Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 8.783,
+        "bytes": 1686438
+      },
+      "peak_dbfs": -4.59
+    },
+    "tape-stop": {
+      "key": "tape-stop",
+      "file": "assets\\sfx\\tape-stop.wav",
+      "kind": "one-shot",
+      "desc": "Tape Stop (myinstants)",
+      "licence": "free-to-use (myinstants)",
+      "shippable": true,
+      "source": "https://www.myinstants.com/media/sounds/tape-stop.mp3",
+      "added": "2026-11-25T17:44:10Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 0.525,
+        "bytes": 100874
+      },
+      "peak_dbfs": -4.59
+    },
+    "boom": {
+      "key": "boom",
+      "file": "assets\\sfx\\boom.wav",
+      "kind": "one-shot",
+      "desc": "Cinematic Boom (myinstants)",
+      "licence": "free-to-use (myinstants)",
+      "shippable": true,
+      "source": "https://www.myinstants.com/media/sounds/cinematicboom.mp3",
+      "added": "2026-11-25T17:43:51Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 4.434,
+        "bytes": 851438
+      },
+      "peak_dbfs": -4.58
+    },
+    "click": {
+      "key": "click",
+      "file": "assets\\sfx\\click.wav",
+      "kind": "one-shot",
+      "desc": "Instant click (myinstants)",
+      "licence": "free-to-use (myinstants)",
+      "shippable": true,
+      "source": "https://www.myinstants.com/media/sounds/code3.mp3",
+      "added": "2026-11-25T17:43:52Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 1.983,
+        "bytes": 380814
+      },
+      "peak_dbfs": -4.59
+    },
+    "ui-click": {
+      "key": "ui-click",
+      "file": "assets\\sfx\\ui-click.wav",
+      "kind": "one-shot",
+      "desc": "UI click one (myinstants)",
+      "licence": "free-to-use (myinstants)",
+      "shippable": true,
+      "source": "https://www.myinstants.com/media/sounds/ui-click-one.mp3",
+      "added": "2026-11-25T17:44:39Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 0.078,
+        "bytes": 15044
+      },
+      "peak_dbfs": -4.59
+    },
+    "whoosh-simple": {
+      "key": "whoosh-simple",
+      "file": "assets\\sfx\\whoosh-simple.wav",
+      "kind": "one-shot",
+      "desc": "",
+      "licence": "free-to-use (myinstants)",
+      "shippable": true,
+      "source": "https://www.myinstants.com/media/sounds/transition-sound-effects-presented-by-mrsnooze-unknown-album-00-005-simple-swoosh.mp3",
+      "added": "2026-11-25T22:55:03Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 3.174,
+        "bytes": 609638
+      },
+      "peak_dbfs": -4.59
+    },
+    "whoosh-transition": {
+      "key": "whoosh-transition",
+      "file": "assets\\sfx\\whoosh-transition.wav",
+      "kind": "one-shot",
+      "desc": "",
+      "licence": "free-to-use (myinstants)",
+      "shippable": true,
+      "source": "https://www.myinstants.com/media/sounds/transition-whoosh.mp3",
+      "added": "2026-11-25T22:55:04Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 1.994,
+        "bytes": 382966
+      },
+      "peak_dbfs": -4.59
+    },
+    "whoosh-tonal": {
+      "key": "whoosh-tonal",
+      "file": "assets\\sfx\\whoosh-tonal.wav",
+      "kind": "one-shot",
+      "desc": "",
+      "licence": "free-to-use (myinstants)",
+      "shippable": true,
+      "source": "https://www.myinstants.com/media/sounds/tonal-whoosh.mp3",
+      "added": "2026-11-25T22:55:04Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 4.201,
+        "bytes": 806676
+      },
+      "peak_dbfs": -4.58
+    },
+    "whoosh-cutscene": {
+      "key": "whoosh-cutscene",
+      "file": "assets\\sfx\\whoosh-cutscene.wav",
+      "kind": "one-shot",
+      "desc": "",
+      "licence": "free-to-use (myinstants)",
+      "shippable": true,
+      "source": "https://www.myinstants.com/media/sounds/swish-swoosh-cutscene-sound-effect.mp3",
+      "added": "2026-11-25T22:55:05Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 9.136,
+        "bytes": 1754328
+      },
+      "peak_dbfs": -4.59
+    },
+    "whoosh-low": {
+      "key": "whoosh-low",
+      "file": "assets\\sfx\\whoosh-low.wav",
+      "kind": "one-shot",
+      "desc": "",
+      "licence": "free-to-use (myinstants)",
+      "shippable": true,
+      "source": "https://www.myinstants.com/media/sounds/014-low-buzzing-whoosh.mp3",
+      "added": "2026-11-25T22:55:06Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 9.937,
+        "bytes": 1907926
+      },
+      "peak_dbfs": -4.59
+    },
+    "whoosh-hiss": {
+      "key": "whoosh-hiss",
+      "file": "assets\\sfx\\whoosh-hiss.wav",
+      "kind": "one-shot",
+      "desc": "",
+      "licence": "free-to-use (myinstants)",
+      "shippable": true,
+      "source": "https://www.myinstants.com/media/sounds/011-hiss-and-whoosh.mp3",
+      "added": "2026-11-25T22:55:06Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 13.078,
+        "bytes": 2511078
+      },
+      "peak_dbfs": -4.59
+    },
+    "whoosh-electric": {
+      "key": "whoosh-electric",
+      "file": "assets\\sfx\\whoosh-electric.wav",
+      "kind": "one-shot",
+      "desc": "",
+      "licence": "free-to-use (myinstants)",
+      "shippable": true,
+      "source": "https://www.myinstants.com/media/sounds/electric-transition-super-quick-www.mp3",
+      "added": "2026-11-25T22:55:07Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 0.221,
+        "bytes": 42696
+      },
+      "peak_dbfs": -4.59
+    }
+  },
+  "policy": "Real recordings only. No synthesized or generated sounds."
+}
