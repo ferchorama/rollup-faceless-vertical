@@ -2,7 +2,7 @@
 
 Build a 60-90 s faceless 9:16 news short (1080x1920, 30 fps) from a researched story
 and a voiceover: motion graphics, charts, typography, karaoke captions, a triple hook,
-then the Rollup outro. Powered by HyperFrames + GSAP.
+then the Rollup outro. Powered by Remotion.
 
 Start with `SKILL.md`.
 
@@ -26,7 +26,7 @@ Setup is idempotent. It installs:
 - a project venv in `.venv/` from `pyproject.toml` / `uv.lock`
 - `torch` / `torchaudio` (for forced word alignment)
 - official Node.js 22 LTS in `.tools/node`
-- npm packages from `package.json` / `package-lock.json` (HyperFrames 0.9.94, GSAP)
+- `remotion/package-lock.json` (Remotion 4.0.547) via `npm ci`, plus Remotion's headless Chrome
 - Playwright Chromium in `.tools/playwright`
 - portable `ffmpeg` / `ffprobe` in `.tools/ffmpeg`
 
@@ -53,7 +53,7 @@ python scripts/beats.py --transcript transcript.json --beats beats.json --out .
 python scripts/captions.py --transcript transcript.json --out . --config capcfg.json
 python scripts/scenes.py --spec spec.json --beats beats.resolved.json --out .
 python scripts/qc.py static --project .
-npx --no-install hyperframes render --quality delivery -w 8 -o renders/master.mp4
+python scripts/render.py --project . --out renders/master.mp4
 python scripts/encode.py finish --src renders/master.mp4 --out final.mp4
 python scripts/qc.py delivery --project . --video final.mp4
 ```
@@ -67,7 +67,7 @@ See `SKILL.md` for the full pipeline, gates, and house rules.
 | `SKILL.md` | procedure, setup, gates, house rules |
 | `setup.ps1`, `setup.sh` | no-admin toolchain install |
 | `scripts/bootstrap.py` | cross-platform setup entry |
-| `scripts/tooling.py` | local ffmpeg / node / hyperframes resolver |
+| `scripts/tooling.py` | local ffmpeg / node / remotion resolver |
 | `scripts/` | beats, captions, scenes, QC, encode, alignment, SFX, logos |
 | `references/` | research, script, look, composition, audio, QC, tools |
 | `assets/` | fonts, brand bug, sound library |

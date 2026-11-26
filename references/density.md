@@ -71,7 +71,7 @@ The rules, all enforced in `logo_block()`:
 |---|---|
 | Resolve the file at build time | a missing file becomes its text label, never a broken image |
 | Fall back to the label at the same box | the layout does not shift between the two |
-| **Never recolour the mark** | so the *plate* changes: a light chip behind a dark wordmark |
+| **Never change the mark's shapes or brand colours** | a single dark ink may be set to white (the reversed colourway); a light chip only when that is impossible |
 | One band of its own | `y 942`, below the chart, above the source line |
 | Uniform scale, `object-fit: contain` | never stretched |
 | Height 46 px inside a 74 px chip | reads as a mark, not a headline |

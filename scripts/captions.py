@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 """
-captions.py - transcript.json -> a word-timed HyperFrames captions composition.
+captions.py - transcript.json -> the word-timed karaoke page plan for the Remotion captions.
 
 The captions are the only element that must be word-accurate, so they are
-generated, never hand-typed. One group visible at a time; the active word sits
-on the accent pill; every group is hard-killed after its exit or a stale group
-survives a seek.
+generated, never hand-typed. One page visible at a time; the active word sits
+on the accent pill (drawn by remotion/src/components/SkillCaptions.tsx).
 
 Input  : transcript.json  [{"text","start","end"}, ...]  (seconds)
-Output : compositions/captions.html  +  caption-groups.json (the page plan)
+Output : skill_captions.json (the page plan with absolute word times: the file the
+         <SkillCaptions> component draws) + caption-groups.json (the same plan, for qc.py)
 
 Usage
   python scripts/captions.py --transcript T.json --out DIR [--config cfg.json]
 
-Config keys (all optional, defaults match the house style):
-  font_bold, font_regular, size, line_height, band_left, band_width,
-  band_top, band_height, max_words, max_gap, accent, ink, active_ink, stroke
+Config keys (all optional, defaults match the house style; the page-breaking rules use size,
+band_width, stroke, max_words, max_gap and hold_after; the look itself is the component's):
+  size, band_width, stroke, max_words, max_gap, hold_after, skip_before, fixes
 """
 
 from __future__ import annotations
@@ -135,13 +135,12 @@ def build(transcript: Path, outdir: Path, cfg: dict) -> dict:
     skip_before = float(cfg.get("skip_before", 0.0))
     if skip_before > 0:
         groups = [g for g in groups if g[0]["start"] >= skip_before]
-    comp = outdir / "compositions"
-    comp.mkdir(parents=True, exist_ok=True)
+    outdir.mkdir(parents=True, exist_ok=True)
 
     last_end = words[-1]["end"]
     total = round(last_end + cfg["hold_after"], 3)
 
-    rows, sets = [], []
+    rows = []
     for gi, g in enumerate(groups):
         start = round(max(0.0, g[0]["start"] - 0.04), 3)
         # a group closes at its last word's end, or just before the next opens
@@ -150,33 +149,32 @@ def build(transcript: Path, outdir: Path, cfg: dict) -> dict:
         if end <= start:
             end = round(start + 0.24, 3)
         dur = round(end - start, 3)
-
-        spans = []
-        for wi, w in enumerate(g):
-            wid = f"g{gi}w{wi}"
-            spans.append(
-                f'<span class="w" id="{wid}">{escape(w.get("display", w["text"]))}</span>'
-            )
-            sets.append({
-                "id": wid,
-                "group": gi,
+        # a word is active from its onset until its end (at least 60 ms); times are ABSOLUTE film seconds
+        cap_words = []
+        for w in g:
+            at = round(w["start"], 3)
+            cap_words.append({
                 "text": w.get("display", w["text"]),
-                "at": round(w["start"] - start, 3),
-                "end": round(w["end"] - start, 3),
+                "at": at,
+                "off": round(max(w["end"], w["start"] + 0.06), 3),
             })
         rows.append({
             "index": gi,
+            "id": f"cap{gi}",
             "start": start,
+            "end": end,
             "duration": dur,
             "abs_start": start,
             "abs_end": end,
             "words": [w["text"] for w in g],
-            "html": " ".join(spans),
-            "id": f"cap{gi}",
+            "cap_words": cap_words,
         })
 
-    html = render_html(rows, sets, cfg, total)
-    (comp / "captions.html").write_text(html, encoding="utf-8")
+    skill = {
+        "total": total,
+        "groups": [{"start": r["start"], "end": r["end"], "words": r["cap_words"]} for r in rows],
+    }
+    (outdir / "skill_captions.json").write_text(json.dumps(skill, indent=1) + "\n", encoding="utf-8")
     plan = {
         "total_seconds": total,
         "group_count": len(rows),
@@ -186,98 +184,6 @@ def build(transcript: Path, outdir: Path, cfg: dict) -> dict:
     }
     (outdir / "caption-groups.json").write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
     return plan
-
-
-def escape(text: str) -> str:
-    return (text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
-
-
-def render_html(rows, sets, cfg, total) -> str:
-    css_vars = f"""
-      --cap-accent: {cfg['accent']};
-      --cap-ink: {cfg['ink']};
-      --cap-active-ink: {cfg['active_ink']};
-      --cap-size: {cfg['size']}px;
-      --cap-band-left: {cfg['band_left']}px;
-      --cap-band-width: {cfg['band_width']}px;
-      --cap-band-top: {cfg['band_top']}px;
-      --cap-band-height: {cfg['band_height']}px;
-    """
-
-    group_html = "\n".join(
-        f'    <div class="cap-group clip" id="{r["id"]}" data-start="{r["start"]}" '
-        f'data-duration="{r["duration"]}"><div class="cap-line">{r["html"]}</div></div>'
-        for r in rows
-    )
-
-    # one set() per word, plus a reset of the previous word in the same group.
-    # Word times are relative to the GROUP, so add the group's own start: the
-    # captions timeline is one composition and every tween on it is absolute.
-    tl_lines = []
-    group_start = {r["index"]: r["start"] for r in rows}
-    for s in sets:
-        g0 = group_start[s["group"]]
-        at = round(g0 + s["at"], 3)
-        off = round(g0 + max(s["end"], s["at"] + 0.06), 3)
-        tl_lines.append(
-            f'    tl.set("#{s["id"]}", {{ backgroundColor: "{cfg["accent"]}", '
-            f'color: "{cfg["active_ink"]}", webkitTextStrokeWidth: "0px" }}, {at});'
-        )
-        tl_lines.append(
-            f'    tl.set("#{s["id"]}", {{ backgroundColor: "rgba(0,0,0,0)", '
-            f'color: "{cfg["ink"]}", webkitTextStrokeWidth: "{cfg["stroke"]}px" }}, {off});'
-        )
-
-    return f"""<template>
-  <style>
-    #root {{
-      position: absolute; inset: 0;
-      {css_vars}
-    }}
-    .cap-group {{
-      position: absolute;
-      left: var(--cap-band-left);
-      top: var(--cap-band-top);
-      width: var(--cap-band-width);
-      height: var(--cap-band-height);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      font-family: Barlow, sans-serif;
-      font-weight: 800;
-      font-size: var(--cap-size);
-      line-height: 1.12;
-      letter-spacing: -1px;
-      text-transform: uppercase;
-      text-align: center;
-      overflow: visible;
-    }}
-    .cap-line {{ width: 100%; }}
-    .w {{
-      display: inline-block;
-      padding: 1px 7px;
-      border-radius: 3px;
-      background: rgba(0,0,0,0);
-      color: var(--cap-ink);
-      -webkit-text-stroke: {cfg['stroke']}px #000;
-      paint-order: stroke fill;
-      margin: 0 1px;
-    }}
-    /* The active word drops the stroke: black glyphs on the accent pill are
-       already at maximum contrast, and an outline on top of it closes the
-       counters of letters like A and O. */
-    .w.active {{ -webkit-text-stroke-width: 0px; }}
-  </style>
-  <div id="root" data-composition-id="captions" data-width="1080" data-height="1920" data-track-kind="captions">
-{group_html}
-  </div>
-  <script>
-    const tl = gsap.timeline({{ paused: true }});
-{chr(10).join(tl_lines)}
-    window.__timelines["captions"] = tl;
-  </script>
-</template>
-"""
 
 
 def main() -> int:

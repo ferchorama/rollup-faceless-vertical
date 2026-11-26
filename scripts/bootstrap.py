@@ -3,8 +3,8 @@
 Installs, inside this skill folder only:
   - uv (if missing) into .tools/uv
   - a uv-managed Python and a project-local .venv (from pyproject.toml / uv.lock)
-  - portable Node (official zip/tarball) into .tools/node, when package.json exists
-  - npm ci (or npm install on first lock) and Playwright Chromium into .tools/playwright
+  - portable Node (official zip/tarball) into .tools/node, when remotion/package.json exists
+  - npm ci in remotion/ (lockfile) and Remotion's own Chromium (`remotion browser ensure`)
   - portable ffmpeg/ffprobe into .tools/ffmpeg
 
 Never edits the system PATH, the registry, or shell rc files. Never uses sudo, winget,
@@ -302,10 +302,10 @@ def node_bin_dir(node_exe: Path) -> Path:
 
 
 def ensure_npm_packages(node_exe: Path) -> None:
-    root = skill_root()
+    root = skill_root() / "remotion"
     pkg = root / "package.json"
     if not pkg.is_file():
-        log("no package.json; skipping npm")
+        log("no remotion/package.json; skipping npm")
         return
     bin_dir = node_bin_dir(node_exe)
     npm_cmd = bin_dir / ("npm.cmd" if os.name == "nt" else "npm")
@@ -328,33 +328,16 @@ def ensure_npm_packages(node_exe: Path) -> None:
 
 
 def ensure_playwright(node_exe: Path) -> Path | None:
-    root = skill_root()
-    pkg = root / "package.json"
-    if not pkg.is_file():
+    """Remotion downloads its own Chrome Headless Shell into remotion/node_modules/.remotion (no admin)."""
+    root = skill_root() / "remotion"
+    entry = root / "node_modules" / "@remotion" / "cli" / "remotion-cli.js"
+    if not entry.is_file():
         return None
-    text = pkg.read_text(encoding="utf-8")
-    if "playwright" not in text:
-        return None
-    browsers = tools_dir() / "playwright"
-    browsers.mkdir(parents=True, exist_ok=True)
-    bin_dir = node_bin_dir(node_exe)
-    npx_cmd = bin_dir / ("npx.cmd" if os.name == "nt" else "npx")
     env = os.environ.copy()
-    env["PATH"] = str(bin_dir) + os.pathsep + env.get("PATH", "")
-    env["PLAYWRIGHT_BROWSERS_PATH"] = str(browsers)
-    env["npm_config_cache"] = str(tools_dir() / "cache" / "npm")
-    # Prefer the local package binary
-    local = root / "node_modules" / ".bin" / ("playwright.cmd" if os.name == "nt" else "playwright")
-    if local.is_file():
-        cmd = [str(local), "install", "chromium"]
-    else:
-        cmd = [str(npx_cmd), "--no-install", "playwright", "install", "chromium"]
-    run(cmd, cwd=root, env=env)
-    chrome = _find_chrome(browsers)
-    if chrome:
-        log(f"Playwright Chromium: {chrome}")
-    else:
-        log("Playwright Chromium installed, but the chrome binary was not located yet")
+    env["PATH"] = str(node_bin_dir(node_exe)) + os.pathsep + env.get("PATH", "")
+    run([str(node_exe), str(entry), "browser", "ensure"], cwd=root, env=env)
+    chrome = _find_chrome(root / "node_modules" / ".remotion")
+    log(f"Remotion Chromium: {chrome}" if chrome else "Remotion Chromium ensured")
     return chrome
 
 
@@ -464,7 +447,7 @@ def write_env_files(node_exe: Path | None, ff: Path, fp: Path, py: Path, chrome:
         "HYPERFRAMES_NO_UPDATE_CHECK": "1",
         "FFMPEG_BINARY": str(ff),
         "FFPROBE_BINARY": str(fp),
-        "PLAYWRIGHT_BROWSERS_PATH": str(tools / "playwright"),
+        "REMOTION_TELEMETRY": "0",
         "XDG_CACHE_HOME": str(tools / "cache"),
         "UV_CACHE_DIR": str(tools / "cache" / "uv"),
         "UV_PYTHON_INSTALL_DIR": str(tools / "python"),
@@ -473,7 +456,7 @@ def write_env_files(node_exe: Path | None, ff: Path, fp: Path, py: Path, chrome:
         env_vars["NODE_BINARY"] = str(node_exe)
         env_vars["npm_config_cache"] = str(tools / "cache" / "npm")
     if chrome:
-        env_vars["HF_CHROME"] = str(chrome)
+        env_vars["REMOTION_CHROME"] = str(chrome)
         env_vars["PUPPETEER_EXECUTABLE_PATH"] = str(chrome)
     path_dirs = [
         str(tools / "ffmpeg" / "bin"),
@@ -565,13 +548,10 @@ def main() -> int:
 
     node_exe = None
     chrome = None
-    if (root / "package.json").is_file():
+    if (root / "remotion" / "package.json").is_file():
         node_exe = install_node()
         ensure_npm_packages(node_exe)
         chrome = ensure_playwright(node_exe)
-        # also search hyperframes' own cache after npm install
-        if not chrome:
-            chrome = _find_chrome(tools_dir() / "cache") or _find_chrome(Path.home() / ".cache" / "hyperframes")
 
     write_env_files(node_exe, ff, fp, py, chrome)
 

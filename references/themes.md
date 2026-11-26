@@ -11,7 +11,7 @@ three cuts of the same script can be compared on craft instead of content.
 ```
 
 ```bash
-python scripts/scenes.py --spec spec.json --beats beats.resolved.json --out .
+python scripts/build_film.py --spec spec.json --beats beats.resolved.json --out .
 ```
 
 ## The three
@@ -99,3 +99,32 @@ share of coloured pixels. Calibrate against a known-dynamic clip:
 The first cut scored 0.15 with 76 of 77 seconds effectively still. That is what "not
 engaging" looks like as a number. A moving graphic short wants motion above ~1.4 and
 no run of more than about 1 s without a change.
+
+### D. harvest — warm seasonal card
+
+A warm look for holiday and seasonal stories. An amber wash over the photo, twelve
+CSS leaves falling at different speeds, a plaid table runner under the caption rail
+(`y 1290`) that travels sideways, an accent underline under every beat line and
+rounded gradient bars.
+
+| Element | Behaviour |
+|---|---|
+| Ground | the beat photo under a warm wash; keep beat grounds in the amber/red family |
+| Guaranteed motion | leaves fall continuously; the runner travels; never a looping light band |
+| Data | rounded bars with an amber-to-orange gradient |
+| Type | Barlow 900 in warm white with a brown drop shadow |
+| Reads as | a warm, friendly holiday card |
+
+### Spec-driven ticker
+
+The terminal ticker reads `spec.ticker` (a list of short strings such as
+`"TG21 $57.3K"`). Feed it the story's own series; the built-in instrument list is only a
+fallback. `qc.py static` takes the known theme names from `themes.THEMES`, so a new
+theme is recognised as soon as it is registered there.
+
+### Terminal gutter
+
+The terminal draws a `>` prompt and a cursor at `x 126-188` beside the beat line, and
+its beat text is wider (Inter 800, a 76 px indent). Give terminal a smaller
+`text_scale` (about 0.82) when beat lines run to three lines, keep the hook source line
+to one line, and leave the closing card without the prompt (the closer has no beat line).

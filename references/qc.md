@@ -9,7 +9,7 @@ re-render.
 
 ```bash
 python scripts/qc.py static   --project .                      # 0.2 s
-npx hyperframes lint                                           # 3.5 s
+npx remotion lint                                           # 3.5 s
 python scripts/qc.py build    --project .                      # 18 s
 python scripts/qc.py overlap  --project .                      # 5-10 s
 python scripts/qc.py frames   --project . --video out/draft.mp4
@@ -68,7 +68,7 @@ shipped a number that contradicted its own caption.
 ## Stage 1 — lint (3.5 s, no browser)
 
 ```bash
-npx hyperframes lint
+npx remotion lint
 ```
 
 Structural errors only: a missing timeline registration, a clip that can never
@@ -102,7 +102,7 @@ House rules layered on top:
 ## Stage 2b — overlap (5-10 s, the gate that sees collisions)
 
 ```bash
-python scripts/qc.py overlap --project .        # wraps: node scripts/overlap.mjs --project . --step 0.1
+python scripts/qc.py overlap --project .        # wraps: node scripts/dom_audit.mjs --project . --step 0.1
 ```
 
 Mounts every beat plus the captions in headless Chrome (the CLI's own puppeteer and
@@ -174,7 +174,10 @@ These go in the report as sentences, with the evidence attached.
       thing.
 - [ ] The last VO line closes the hook's loop.
 - [ ] No outlet logos, handles, hashtags or em dashes on screen.
-- [ ] Logos are from the library or their text label; nothing recoloured or stretched.
+- [ ] No food photo behind any beat unless the user asked for one.
+- [ ] Every segment's background shows what that segment says (`bg_topic`/`bg_why` set, listed in SOURCES.md).
+- [ ] Logos are from the library or their text label; nothing stretched, no shapes or brand colours changed (one dark ink to white is the allowed reversed colourway).
+- [ ] Each logo sits in its anchored slot next to the data it names (`qc.py logos`), in a still, not only in the code.
 - [ ] The outro is the current file, unchanged, letterboxed, with no overlay.
 - [ ] The sound was **measured, not heard** — say so.
 
@@ -230,17 +233,23 @@ Why: the user reported dims "in no specific order": items dimmed on typed second
 headlines sat at 25% opacity for half of every beat.
 
 | background photo on every beat | a scene has no `bg`, or the file is missing |
+| background tagged with its spoken topic | WARN: a scene lacks `bg_topic` or `bg_why` |
+| no food photos as backgrounds | a beat's background file name or library tags name food (turkey, pie, dinner, table, pumpkin, ...) and the spec does not set `"food_bg_ok": true` |
+| background matches the beat's spoken topic | none of a scene's `bg_topic` words is spoken inside its beat (transcript words between the beat's start and end) |
 
-overlap.mjs reads the brand box from spec.json (it used a hard-coded 170 px box before).
+The word match only proves the tag is honest; still look at each still against its VO line and
+replace any photo that does not show what is being said.
 
-Further QC tooling (`hyperframes check`, Playwright bboxes, axe-core contrast, two-pass
+dom_audit.mjs reads the brand box from spec.json (it used a hard-coded 170 px box before).
+
+Further QC tooling (`qc.py build`, Playwright bboxes, axe-core contrast, two-pass
 loudnorm) and the Shotcraft safe-zone ALT: see tools.md section 5.
 
 | ending none: tail 0.3-0.5s | `ending: "none"` and the tail after the last word (vo_total - vo_end) is outside 0.25-0.6 s |
 
 ## Stage 2c: edge
 
-`python <skill>/scripts/qc.py edge --project .` (it runs overlap.mjs; the result is also
+`python <skill>/scripts/qc.py edge --project .` (it runs dom_audit.mjs; the result is also
 reported by `overlap` and `all`). Feedback that prompted it: the hook chart was "cutting off
 to the left".
 
@@ -258,3 +267,47 @@ Slide-in entrances that cross for a frame or two are WARN. Decoration marked
 | overlap: timeline dot on rail | a step dot's centre x more than 1 px from the rail's (data-align-tol) |
 
 | emphasis: highlight uses no outlines/borders | a say/release highlight tween with boxShadow, outline or border |
+
+## Clearing the build WARNs before the final render
+
+The build stage passes with WARNs, but these three are real defects and are cleared
+before rendering:
+
+| WARN | Cause | Fix |
+|---|---|---|
+| `outside_safe_zone` (Shorts top edge) | beat text at `top 292` measures 286 | beat text at `top 300` |
+| `outside_safe_zone` (bottom edge) | a 2-line or tall disclaimer below 1248 | one 28 px condensed line at `top 1216`, 30 px line |
+| `text_below_floor` | axis notes, hook date labels, disclaimer under 28 px | 28 px everywhere a viewer reads |
+| `line_unread` | a quote, credit, source or closing line shown too briefly | hold for 0.75 x (0.5 s + 0.3 s a word); move the next beat's anchor later, or shorten the text |
+
+`qc.py` runs Remotion through the bundled node and the package entry, not the
+Windows `.cmd` shim: the shim looks `node` up on the child's PATH and fails with
+`'"node"' is not recognized` under a trimmed environment.
+
+With `ending: none`, the VO gate is 61-89 s (`VO_MAX_NO_OUTRO`).
+
+## Stage 2d: logos (anchoring)
+
+```
+python scripts/qc.py logos --project .      # node scripts/dom_audit.mjs --project .
+```
+
+Mounts every beat, seeks it to its settled end and measures every `.logo`. It writes
+`qc/logos.json` and fails on:
+
+| Check | FAIL when |
+|---|---|
+| every logo anchored to its data | no `data-anchor`, or the anchor element is missing (a label fallback for a missing file shows up here) |
+| logos on their slot | the box is more than 4 px from the slot its rule defines |
+| logos of a beat aligned | two or more logos in one beat share no edge, centre or baseline within 4 px |
+| logo size per role | sqrt(width x height) of the image is more than 10% off the role's median across the film |
+| logos visible when the beat settles | opacity under 0.5 at the end of the beat |
+| hero logos lead or head their card | a `hero` logo sits in a `row-end` slot (tacked onto a text line) |
+| logo size floor per role | optical size under the role floor: hero 150, secondary 100 (`--min`) |
+
+The slot is pure CSS inside the host element, so the harness and the renderer agree.
+Look at a still as well: a logo can be on its slot and still crowd a long label, which
+`overlap` reports.
+
+When checking stills copied off a machine, give every copy a new file name: a reused
+name can return the previous file.

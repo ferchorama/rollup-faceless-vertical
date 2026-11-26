@@ -4,6 +4,9 @@
 .venv-align/
 .rollup-intro-env/
 node_modules/
+remotion/node_modules/
+.remotion/
+remotion/public/
 
 # Python / uv caches
 __pycache__/
@@ -17,7 +20,6 @@ __pycache__/
 .coverage
 .coverage.*
 *.egg-info/
-.hyperframes/
 
 # Secrets
 .env

@@ -22,8 +22,10 @@ A mark is placed bare on the dark plate only when it is transparent and its ink 
 there. Order of preference, enforced by `logos.py resolve`:
 
 1. the brand's own transparent reversed file (`<key>-white`), `on_dark: true`
-2. a transparent dark mark, rendered on a light chip (the plate changes, never the mark)
-3. a file with a solid background (last resort; find a transparent one)
+2. the downloaded mark with its single dark ink set to white (`<key>-white` / `<key>-light`), source
+   and edit recorded in `notes`; shapes and brand-colour parts unchanged
+3. a transparent dark mark, rendered on a light chip
+4. a file with a solid background (last resort; find a transparent one)
 
 `node scripts/logo_audit.mjs --write` measures every file in Chrome and records
 `transparent`, `dark_ink_share` and `on_dark` in the manifest. Keep originals: a
@@ -96,13 +98,16 @@ designed fallback, and it keeps a delivered frame honest.
 
 ## The rules a logo must obey on screen
 
-- **Never recolour, stretch, crop, rotate or redraw.** Scale uniformly; animate the
-  whole file (spring, fade, scale), never a part of it.
-- **If a dark mark is invisible on the near-black plate, change the plate, not the
-  logo.** A light chip behind the mark is the fix.
-- **Its own band.** `y 942`, below the chart, above the source line. Never over a chart
-  axis, never near the captions.
-- **Height 46 px inside a 74 px chip**, so it reads as a mark and not a headline.
+- **Never stretch, crop, rotate or redraw, and never change shapes or brand colours.**
+  Scale uniformly; animate the whole file (spring, fade, scale), never a part of it.
+  The one allowed colour edit is a single dark ink set to white (see the order above).
+- **If a dark mark is invisible on the near-black plate,** find the reversed file
+  (press kit, the brand's site header or footer, Commons), then the white-ink edit; a
+  light chip is the last fix.
+- **Anchored to its data.** The slot comes from the element it names (see
+  `references/look.md`, "Logo anchoring"); never a free `left/top`.
+- **One optical size per role**: sqrt(width x height) = 92 px for row and attribution
+  logos, 64 px beside a stat chip.
 - **A named brand gets its mark on that beat.** If the voice says the name, the frame
   shows the logo. This is not decoration; it is what separates a package from a
   slideshow.
@@ -117,4 +122,6 @@ cryptocurrency-icons, Brandfetch, Simple Icons (monochrome only). Most are UNPRO
 
 ## Square marks (2026-11-25)
 
-A square mark (coin, app icon) reads tiny at the 52 px wordmark height. Set `logo_h` (e.g. 110) and `logo_pos` beside the item it names (for example a coin mark next to "BITCOIN NOW"). It still enters on its spoken name (`logo_say`).
+Square and wide marks are sized by area, not height: a square mark gets 92 x 92, a
+6.5:1 wordmark about 235 x 36, so both read with the same weight. The slot comes from
+the anchor; `logo_h` and `logo_pos` are only used when a scene type has no anchor rule.

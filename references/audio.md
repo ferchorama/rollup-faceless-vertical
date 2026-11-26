@@ -6,7 +6,7 @@ Everything downstream is derived from the VO. Which means the VO has to be final
 before the picture exists.
 
 **Recording comes from outside this pipeline** (ElevenLabs, or a person). Do not
-synthesize the host voice inside the render: `hyperframes tts` is available for a
+synthesize the host voice inside the render: `remotion tts` is available for a
 scratch read, but a delivered short uses the approved voice file.
 
 Delivery notes for the reader: serious market explainer, steady, a little dry, not
@@ -34,7 +34,7 @@ ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 assets/vo.m
 ## Transcription
 
 ```bash
-npx hyperframes transcribe assets/vo.mp3 --model small.en --json
+npx transcribe.mjs assets/vo.mp3 --model small.en --json
 ```
 
 - `small.en` is right for a clean 60-90 s read of English and took 24.5 s for 77 s of
@@ -143,7 +143,7 @@ Measured on the reference film: **−14.9 LUFS integrated, −1.0 dBTP true peak
 clipping** — inside the −16 to −14 LUFS social target with headroom. Verify with:
 
 ```bash
-npx hyperframes audio final.mp4 --json | jq '.loudness'
+npx remotion audio final.mp4 --json | jq '.loudness'
 ```
 
 If a build is loud enough to clip, lower the VO by the measured overshoot; never

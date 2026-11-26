@@ -120,6 +120,12 @@ and a slow 1.0 -> 1.08 push-in. The theme stays dominant: the photo sits at z-in
 the theme's grounds, columns, ghost numerals and bars. Library: `backgrounds/` (see its
 README). Gate: `qc.py emphasis` "background photo on every beat".
 
+Topic match: pick each photo from the beat's own VO words. Year beats get the thing the year
+is about (Tesla's factory for "2021, Tesla", a bear sculpture for a drawdown), not a generic
+bitcoin photo. Tag the scene with `bg_topic` (spoken words the photo shows) and `bg_why`
+(one line); `qc.py emphasis` checks the words are spoken in that beat, and the project's
+SOURCES.md lists every segment's background with that line.
+
 ## Size floors
 
 * Captions >= 72 px (default 76, Barlow 800, max 3 words per page; captions.py measures
@@ -146,7 +152,7 @@ A tick label is centred on its tick: the tick is a zero-width anchor at `x_of(va
 the line is centred on it (`left: -w/2`), and the label is `left: 0; transform:
 translateX(-50%)`. All labels of a scale share one baseline (`bottom: 100% + 22px`); a
 second row is used only when two labels would overlap (greedy rows by estimated
-width). Mark them `data-align-to` / `data-baseline-group` so `overlap.mjs` measures it.
+width). Mark them `data-align-to` / `data-baseline-group` so `dom_audit.mjs` measures it.
 The gauge track is 740 x 112 px so it fills the safe width instead of floating small.
 
 ## Highlight, not dim
@@ -161,3 +167,43 @@ viewBox = pixel size, so point markers stay round.
 A translucent accent bar wipes in behind the spoken number/label (30 %, skewed, rounded,
 0.3 s, left to right) with a small brightness lift, then wipes back out. Never an
 outline or border on a highlight; never a big scale. `"highlight_strength": "strong"` keeps the 1.08 pop plus glow for films that want it.
+
+## Logo anchoring
+
+A logo is part of the data it names, so its position comes from that element, never
+from free coordinates. The default layout (spec `"logo_layout": "hero"`) makes the
+brand a card is about the anchor of that card, the way an icon leads a news card:
+
+| Element the logo names | Slot (`data-slot`) | Role | Geometry |
+|---|---|---|---|
+| a step frame | `lead` | hero | in a left column of the frame (`data-col` = widest logo of the beat), centred in the column and on the whole frame (label + value + note); every frame of the beat is indented by column + 24 px, and the value type is fitted to the narrower text column |
+| a counter row | `header` | hero | heads the row: left edge on the label's left edge, bottom 18 px above the label; the rows below move down by the logo's height |
+| the stack (blocks) | `header` | hero | the stack's first line, in flow, left edge on the blocks' left edge, 18 px above the first block |
+| the quote card | `header` | hero | the card's first line, in flow, 48 px above the quote mark (its glyph rises above its box) |
+| a stat chip (the hook's "357 BTC FOR $100") | `left-of` | secondary | right edge 16 px left of the chip, centred on it |
+
+Older cuts use `"logo_layout": "line"`: small marks on the label line (`row-end`, right
+edge on the row's right edge, centred on the label line; `below`, under a quote credit;
+roles `row`/`attribution` 92 px, `chip` 64 px). A hero logo never uses `row-end`.
+
+* The row is picked by the spoken word: the frame, item or block whose `say` matches
+  the logo's `logo_say`; `logo_row` picks one explicitly (CME on the "Top" row).
+* The logo is written inside its host element (the row, the chip or the credit) and
+  placed by CSS only. It moves with its row's entrance and lands exactly on its slot;
+  no layout script, so every renderer puts it on the same pixel. Label line boxes are
+  fixed (`.steplab` 34 px, `.clab` 36 px) for the same reason.
+* **Optical size by role.** The box has a fixed area per role:
+  sqrt(width x height) = 160 px for `hero` (Tesla 160x160, the El Salvador flag
+  196x131, Mt. Gox 234x109, FTX 288x89, CME Group 408x63, CoinShares 418x61) and 112 px
+  for `secondary` (the Bitcoin coin beside the hook chip). A square mark and a 6.5:1
+  wordmark then carry the same weight. Never size logos by height alone. Floors:
+  hero 150, secondary 100.
+* **Several logos in one beat** use the same rule, so they form one column (Tesla and
+  the El Salvador flag centred in one lead column on their two frames) or a row on one
+  centre line. Never a scatter.
+* **Entrance:** the mark flies in toward its slot (40 px, scale 0.6, a few degrees of
+  rotation, `back.out`) on its spoken name and settles at x 0, scale 1, rotation 0.
+* A lead column narrows the frame's text: keep step labels to about 22 characters
+  and values to about 8 so the fitted value stays near 70 px or more. A stack or card
+  that already names the brand in type is reworded so the mark carries the name.
+* `qc.py logos` checks all of this from the rendered geometry (references/qc.md).

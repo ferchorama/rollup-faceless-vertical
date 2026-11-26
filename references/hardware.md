@@ -33,14 +33,14 @@ Reading, and the reason it matters:
 - So the default deliverable encode is **libx264 CRF 16 med, 1080x1920**. Reach
   for `h264_nvenc` only for a 4K export or a long re-encode.
 
-**Where the real time goes instead.** In a HyperFrames render of this short,
+**Where the real time goes instead.** In a Remotion render of this short,
 capture dominates: 270 frames took 10.2 s to capture and 0.03 s to encode. The
 encoder is not the bottleneck at 1080p, which is the second reason not to
 "optimise" it. Spend the effort on `--workers` and on not re-rendering.
 
 ### GPU capture (Chrome / WebGL)
 
-`npx hyperframes check` and `render` probe the host GPU and reported
+`npx qc.py build` and `render` probe the host GPU and reported
 `hardware (NVIDIA GeForce RTX 3060, ANGLE D3D11)`, and the test render logged
 `capture · hardware gpu`. This is the one place a GPU is unambiguously used and
 worth having: WebGL scenes and shader transitions fall back to SwiftShader
@@ -57,12 +57,12 @@ vs `software gpu`.
 |---|---|
 | whisper `small.en` on CPU | **24.5 s** |
 | whisper on CUDA | not available in this install (no CUDA-enabled runtime) |
-| Parakeet (`hyperframes models install parakeet`) | see below |
+| Parakeet (`remotion models install parakeet`) | see below |
 
 Transcription is a once-per-video cost of about a third of the audio length, and
 it is already the cheapest stage. It becomes worth accelerating only on
 long-form work (a 60-minute episode is ~18 minutes of CPU whisper). For those,
-install Parakeet first (`npx hyperframes models install parakeet`), which is both
+install Parakeet first (`npx remotion models install parakeet`), which is both
 faster and more accurate than whisper on English; it uses the GPU when a
 CUDA-enabled runtime is present.
 
@@ -73,7 +73,7 @@ setup cost is larger than the saving on anything under about ten minutes of audi
 
 | Stage | GPU helps? | Action |
 |---|---|---|
-| HyperFrames capture (WebGL, shaders, 3D) | **yes, a lot** | keep browser GPU on auto |
+| Remotion capture (WebGL, shaders, 3D) | **yes, a lot** | keep browser GPU on auto |
 | 4K export | yes, marginally | `-c:v h264_nvenc -preset p5 -rc vbr -cq 19 -b:v 0` |
 | 1080p export | no | libx264 CRF 16 medium |
 | Whisper on long audio | yes | Parakeet, or a CUDA whisper build |
@@ -98,7 +98,7 @@ faster, use libx264. Record the numbers in this file when they change.
 
 ## What this skill does by default
 
-- `render` → HyperFrames local, hardware capture auto, H.264 1080x1920, 30 fps.
+- `render` → Remotion local, hardware capture auto, H.264 1080x1920, 30 fps.
 - The delivered master → `ffmpeg -c:v libx264 -crf 16 -preset medium -pix_fmt yuv420p`.
 - `h264_nvenc` → only offered, not default, for 4K.
-- Transcription → `hyperframes transcribe --model small.en` on CPU.
+- Transcription → `transcribe.mjs --model small.en` on CPU.
