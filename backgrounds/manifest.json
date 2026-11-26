@@ -1,0 +1,189 @@
+{
+  "images": [
+    {
+      "id": "jensen-huang-computex",
+      "file": "backgrounds/jensen-huang-computex.jpg",
+      "tags": [
+        "nvidia",
+        "jensen huang",
+        "hook"
+      ],
+      "title": "File:Jensen Huang at Computex Taipei 20100531.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Jensen_Huang_at_Computex_Taipei_20100531.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Jensen_Huang_at_Computex_Taipei_20100531.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 2.0",
+      "artist": "Masaru Kamikura",
+      "downloaded": "2026-11-25",
+      "generated": false
+    },
+    {
+      "id": "nasdaq-marketsite",
+      "file": "backgrounds/nasdaq-marketsite.jpg",
+      "tags": [
+        "nasdaq",
+        "markets"
+      ],
+      "title": "File:NASDAQ Market Site 201506.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:NASDAQ_Market_Site_201506.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/NASDAQ_Market_Site_201506.jpg/3840px-NASDAQ_Market_Site_201506.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 2.0",
+      "artist": "Luca Marfè at Italia all'ONU",
+      "downloaded": "2026-11-25",
+      "generated": false
+    },
+    {
+      "id": "nyse-facade",
+      "file": "backgrounds/nyse-facade.jpg",
+      "tags": [
+        "nyse",
+        "wall street",
+        "stocks",
+        "s&p"
+      ],
+      "title": "File:New York Stock Exchange August 2017 02.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:New_York_Stock_Exchange_August_2017_02.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/New_York_Stock_Exchange_August_2017_02.jpg/3840px-New_York_Stock_Exchange_August_2017_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "artist": "Arild Vågen",
+      "downloaded": "2026-11-25",
+      "generated": false
+    },
+    {
+      "id": "nvidia-hq",
+      "file": "backgrounds/nvidia-hq.jpg",
+      "tags": [
+        "nvidia"
+      ],
+      "title": "File:NVIDIA Headquarters.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:NVIDIA_Headquarters.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/NVIDIA_Headquarters.jpg/3840px-NVIDIA_Headquarters.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "artist": "Coolcaesar",
+      "downloaded": "2026-11-25",
+      "generated": false
+    },
+    {
+      "id": "bitcoin-coin",
+      "file": "backgrounds/bitcoin-coin.jpg",
+      "tags": [
+        "bitcoin",
+        "crypto"
+      ],
+      "title": "File:Physical bitcoin statistic coin.JPG",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Physical_bitcoin_statistic_coin.JPG",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Physical_bitcoin_statistic_coin.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY-SA 3.0",
+      "artist": "AntanaCoins",
+      "downloaded": "2026-11-25",
+      "generated": false
+    },
+    {
+      "id": "container-port",
+      "file": "backgrounds/container-port.jpg",
+      "tags": [
+        "tariffs",
+        "trade"
+      ],
+      "title": "File:Container ship NYK Themis at the Port of Los Angeles.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Container_ship_NYK_Themis_at_the_Port_of_Los_Angeles.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Container_ship_NYK_Themis_at_the_Port_of_Los_Angeles.jpg/3840px-Container_ship_NYK_Themis_at_the_Port_of_Los_Angeles.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "artist": "Downtowngal",
+      "downloaded": "2026-11-25",
+      "generated": false
+    },
+    {
+      "id": "supermarket",
+      "file": "backgrounds/supermarket.jpg",
+      "tags": [
+        "inflation",
+        "pce",
+        "prices"
+      ],
+      "title": "File:Supermarket (6187061040).jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Supermarket_(6187061040).jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Supermarket_%286187061040%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 2.0",
+      "artist": "Yuya Tamai",
+      "downloaded": "2026-11-25",
+      "generated": false
+    },
+    {
+      "id": "fed-eccles",
+      "file": "backgrounds/fed-eccles.jpg",
+      "tags": [
+        "fed",
+        "federal reserve",
+        "rates"
+      ],
+      "title": "File:Eccles Building (26088200676).jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Eccles_Building_(26088200676).jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/8/89/Eccles_Building_%2826088200676%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "Public domain",
+      "artist": "Federalreserve",
+      "downloaded": "2026-11-25",
+      "generated": false
+    },
+    {
+      "id": "korea-exchange",
+      "file": "backgrounds/korea-exchange.jpg",
+      "tags": [
+        "kospi",
+        "korea",
+        "asia"
+      ],
+      "title": "File:Korea exchange.JPG",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Korea_exchange.JPG",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/6/65/Korea_exchange.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY-SA 3.0",
+      "artist": "hyolee2",
+      "downloaded": "2026-11-25",
+      "generated": false
+    },
+    {
+      "id": "bill-ackman",
+      "file": "backgrounds/bill-ackman.jpg",
+      "tags": [
+        "ackman"
+      ],
+      "title": "File:Bill Ackman (26410186110) (cropped).jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Bill_Ackman_(26410186110)_(cropped).jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Bill_Ackman_%2826410186110%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 2.0",
+      "artist": "Senate Democrats",
+      "downloaded": "2026-11-25",
+      "generated": false
+    },
+    {
+      "id": "goldman-200-west",
+      "file": "backgrounds/goldman-200-west.jpg",
+      "tags": [
+        "goldman sachs"
+      ],
+      "title": "File:200 West Street 001.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:200_West_Street_001.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/200_West_Street_001.jpg/3840px-200_West_Street_001.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 4.0",
+      "artist": "Kidfly182",
+      "downloaded": "2026-11-25",
+      "generated": false
+    },
+    {
+      "id": "fomc-meeting",
+      "file": "backgrounds/fomc-meeting.jpg",
+      "tags": [
+        "fed",
+        "fomc",
+        "what next",
+        "closing"
+      ],
+      "title": "File:Federal Open Market Committee (FOMC) in Washington DC April 26-27, 2016.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Federal_Open_Market_Committee_(FOMC)_in_Washington_DC_April_26-27,_2016.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/0/09/Federal_Open_Market_Committee_%28FOMC%29_in_Washington_DC_April_26-27%2C_2016.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "Public domain",
+      "artist": "Federalreserve",
+      "downloaded": "2026-11-25",
+      "generated": false
+    }
+  ]
+}

@@ -1,0 +1,322 @@
+{
+  "library": "rollup-faceless-vertical",
+  "version": 1,
+  "note": "Append-only. Never delete provenance; supersede instead.",
+  "logos": {
+    "the-rollup": {
+      "key": "the-rollup",
+      "fallback_text": "THE ROLLUP",
+      "kind": "png",
+      "files": [
+        "logos\\png\\the-rollup.png"
+      ],
+      "source": "The Rollup brand kit (supplied asset)",
+      "licence": "brand asset (owner)",
+      "sha256": "ecc0de91d4fc2968236d9438b29cb0f9ecdd34067e54a678846f69d989e11b38",
+      "added": "2026-11-25T18:17:18Z",
+      "metrics": {
+        "ink_px": [
+          5135,
+          1194
+        ],
+        "ink_offset": [
+          26,
+          112
+        ],
+        "canvas_px": [
+          5200,
+          1420
+        ],
+        "aspect": 4.3007,
+        "padding_frac": [
+          0.005,
+          0.0789,
+          0.0075,
+          0.0803
+        ]
+      },
+      "transparent": true,
+      "dark_ink_share": 0,
+      "on_dark": true,
+      "audited": "2026-11-25T21:29:16Z"
+    },
+    "nvidia": {
+      "key": "nvidia",
+      "fallback_text": "NVIDIA",
+      "kind": "svg",
+      "files": [
+        "logos\\svg\\nvidia.svg"
+      ],
+      "source": "https://upload.wikimedia.org/wikipedia/commons/a/a4/NVIDIA_logo.svg",
+      "licence": "nominative use (Wikimedia Commons)",
+      "sha256": "bb0f6d477d9acbc982070ac20332cd774015062ebd049c0814f7371c63d12a81",
+      "added": "2026-11-25T18:17:27Z",
+      "metrics": {
+        "viewBox": [
+          0,
+          0,
+          164,
+          30
+        ],
+        "aspect": 5.4667
+      },
+      "transparent": true,
+      "dark_ink_share": 0.599,
+      "on_dark": false,
+      "audited": "2026-11-25T21:29:16Z"
+    },
+    "bitcoin": {
+      "key": "bitcoin",
+      "fallback_text": "BITCOIN",
+      "kind": "svg",
+      "files": [
+        "logos\\svg\\bitcoin.svg"
+      ],
+      "source": "https://upload.wikimedia.org/wikipedia/commons/4/46/Bitcoin.svg",
+      "licence": "nominative use (Wikimedia Commons)",
+      "sha256": "b014fc93884b416f1ba5d95968a671700707d874b9353327b7c857d427893c6c",
+      "added": "2026-11-25T18:17:28Z",
+      "metrics": {
+        "viewBox": [
+          0,
+          0,
+          64,
+          64
+        ],
+        "aspect": 1
+      },
+      "transparent": true,
+      "dark_ink_share": 0,
+      "on_dark": true,
+      "audited": "2026-11-25T21:29:16Z"
+    },
+    "nasdaq": {
+      "key": "nasdaq",
+      "fallback_text": "NASDAQ",
+      "kind": "svg",
+      "files": [
+        "logos\\svg\\nasdaq.svg"
+      ],
+      "source": "https://upload.wikimedia.org/wikipedia/commons/8/87/NASDAQ_Logo.svg",
+      "licence": "nominative use (Wikimedia Commons)",
+      "sha256": "b86d39326a2d2e258b93454c4f11ee11a47c24eb33b3c0e88995db29967f6cba",
+      "added": "2026-11-25T20:48:41Z",
+      "metrics": {
+        "viewBox": [
+          0,
+          0,
+          155,
+          44
+        ],
+        "aspect": 3.5227
+      },
+      "transparent": false,
+      "dark_ink_share": 0.496,
+      "on_dark": false,
+      "audited": "2026-11-25T21:29:16Z"
+    },
+    "cme-group": {
+      "key": "cme-group",
+      "fallback_text": "CME FEDWATCH",
+      "kind": "svg",
+      "files": [
+        "logos\\svg\\cme-group.svg"
+      ],
+      "source": "https://upload.wikimedia.org/wikipedia/commons/f/f0/CME_Group_Logo.svg",
+      "licence": "nominative use (Wikimedia Commons)",
+      "sha256": "a4b6fc6439bab1ecb70e6ed6a5a8459e1264806d75dbbe5185b20e96f65e4b55",
+      "added": "2026-11-25T20:48:52Z",
+      "metrics": {
+        "viewBox": [
+          0,
+          0,
+          280,
+          43
+        ],
+        "aspect": 6.5116
+      },
+      "transparent": true,
+      "dark_ink_share": 0.781,
+      "on_dark": false,
+      "audited": "2026-11-25T21:29:16Z"
+    },
+    "goldman-sachs": {
+      "key": "goldman-sachs",
+      "fallback_text": "GOLDMAN SACHS",
+      "kind": "svg",
+      "files": [
+        "logos\\svg\\goldman-sachs.svg"
+      ],
+      "source": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Goldman_Sachs_2022_Black.svg",
+      "licence": "nominative use (Wikimedia Commons)",
+      "sha256": "4a9f2ecd72300ba90e3cdf4b7fa08ded627ab29e61f6fb9863573e36775a3359",
+      "added": "2026-11-25T20:48:52Z",
+      "metrics": {
+        "viewBox": [
+          0,
+          0,
+          192.76,
+          85.04
+        ],
+        "aspect": 2.2667
+      },
+      "transparent": true,
+      "dark_ink_share": 1,
+      "on_dark": false,
+      "audited": "2026-11-25T21:29:16Z"
+    },
+    "jpmorgan": {
+      "key": "jpmorgan",
+      "fallback_text": "JPMORGAN",
+      "kind": "svg",
+      "files": [
+        "logos\\svg\\jpmorgan.svg"
+      ],
+      "source": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Chase_logo_2007.svg",
+      "licence": "nominative use (Wikimedia Commons)",
+      "sha256": "2cefc11272134b47e53948b02b5894ea6efabec3a3ec3205fde3b847ed299d57",
+      "added": "2026-11-25T20:48:52Z",
+      "metrics": {
+        "viewBox": [
+          0,
+          0,
+          298.72266,
+          55.51717
+        ],
+        "aspect": 5.3807
+      },
+      "transparent": true,
+      "dark_ink_share": 0.713,
+      "on_dark": false,
+      "audited": "2026-11-25T21:29:16Z"
+    },
+    "tesla": {
+      "key": "tesla",
+      "fallback_text": "TESLA",
+      "kind": "svg",
+      "files": [
+        "logos\\svg\\tesla.svg"
+      ],
+      "source": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Tesla_T_symbol.svg",
+      "licence": "nominative use (Wikimedia Commons)",
+      "sha256": "19df638b8c615f3f59909f81c7e962856710a0a774a4d57f117fbeea9e8c5d68",
+      "added": "2026-11-25T21:00:52Z",
+      "metrics": {
+        "viewBox": [
+          0,
+          0,
+          254.58401,
+          253.502
+        ],
+        "aspect": 1.0043
+      },
+      "transparent": true,
+      "dark_ink_share": 0,
+      "on_dark": true,
+      "audited": "2026-11-25T21:29:16Z"
+    },
+    "apple": {
+      "key": "apple",
+      "fallback_text": "APPLE",
+      "kind": "svg",
+      "files": [
+        "logos\\svg\\apple.svg"
+      ],
+      "source": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg",
+      "licence": "nominative use (Wikimedia Commons)",
+      "sha256": "9d00ea77a3240f291356c36261c5f45d7fa456f29c97a2f060caf0ed4b9c3231",
+      "added": "2026-11-25T21:00:55Z",
+      "metrics": {
+        "viewBox": [
+          0,
+          0,
+          814,
+          1000
+        ],
+        "aspect": 0.814
+      },
+      "transparent": true,
+      "dark_ink_share": 1,
+      "on_dark": false,
+      "audited": "2026-11-25T21:29:16Z"
+    },
+    "nvidia-white": {
+      "key": "nvidia-white",
+      "fallback_text": "NVIDIA",
+      "kind": "svg",
+      "files": [
+        "logos\\svg\\nvidia-white.svg"
+      ],
+      "source": "https://raw.githubusercontent.com/NVIDIA/bionemo-framework/main/docs/docs/assets/images/logo-white.svg",
+      "licence": "official NVIDIA asset (NVIDIA/bionemo-framework repo, Apache-2.0); also on Wikimedia Commons as NVIDIA_logo_white.svg; nominative use",
+      "sha256": "a21940b345eaf72edd680c5f250a10980c654dfbfb21c6c049d6dbca899bd323",
+      "added": "2026-11-25T21:28:38Z",
+      "notes": "official reversed (white text) mark, transparent background",
+      "metrics": {
+        "viewBox": [
+          0,
+          0,
+          164,
+          30
+        ],
+        "aspect": 5.4667
+      },
+      "transparent": true,
+      "dark_ink_share": 0,
+      "on_dark": true,
+      "audited": "2026-11-25T21:29:16Z"
+    },
+    "nasdaq-white": {
+      "key": "nasdaq-white",
+      "fallback_text": "NASDAQ",
+      "kind": "svg",
+      "files": [
+        "logos\\svg\\nasdaq-white.svg"
+      ],
+      "source": "https://www.nasdaq.com/themes/nsdq/dist/assets/images/logo-half-white.svg",
+      "licence": "official Nasdaq asset (nasdaq.com site theme); nominative use",
+      "sha256": "f60009425b49e06773cff52cc4973b2dbf6f8a8c6d1a4c63813931b5c0ab5335",
+      "added": "2026-11-25T21:28:44Z",
+      "notes": "official reversed mark from nasdaq.com, transparent background",
+      "metrics": {
+        "viewBox": [
+          0,
+          0,
+          210,
+          60
+        ],
+        "aspect": 3.5
+      },
+      "transparent": true,
+      "dark_ink_share": 0,
+      "on_dark": true,
+      "audited": "2026-11-25T21:29:16Z"
+    },
+    "goldman-sachs-white": {
+      "key": "goldman-sachs-white",
+      "fallback_text": "GOLDMAN SACHS",
+      "kind": "svg",
+      "files": [
+        "logos\\svg\\goldman-sachs-white.svg"
+      ],
+      "source": "https://upload.wikimedia.org/wikipedia/commons/3/37/GS_logo_White.svg",
+      "licence": "CC BY-SA 4.0 (Wikimedia Commons; credit goldmansachs.com); nominative use",
+      "sha256": "7a7a5a99b6156cbdfd34d22ed700a268efd93fff10557cb9128bf010e04c0027",
+      "added": "2026-11-25T21:28:49Z",
+      "notes": "official white mark per Commons credit, transparent background",
+      "metrics": {
+        "viewBox": [
+          0,
+          0,
+          192.8,
+          85
+        ],
+        "aspect": 2.2682
+      },
+      "transparent": true,
+      "dark_ink_share": 0,
+      "on_dark": true,
+      "audited": "2026-11-25T21:29:16Z"
+    }
+  }
+}

@@ -1,0 +1,60 @@
+# Skill-local toolchain (rebuilt by setup.ps1 / setup.sh)
+.tools/
+.venv/
+.venv-align/
+.rollup-intro-env/
+node_modules/
+
+# Python / uv caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.uv-cache/
+.torch-cache/
+.coverage
+.coverage.*
+*.egg-info/
+.hyperframes/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.local.json
+
+# Generated media and QC scratch (runtime libraries under assets/, logos/,
+# backgrounds/ are tracked on purpose)
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+!assets/**/*.wav
+work/
+renders/
+out/
+shots/
+qc_*.json
+contact_sheet*.png
+transcripts/
+t.json
+
+# Backups and junk
+*.bak
+*.bak_*
+*.tmp
+*.temp
+*.log
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+logos/.incoming/
+
