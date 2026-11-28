@@ -17,6 +17,7 @@ effects are conformed in place only if they are not already 48 kHz stereo PCM.
 """
 from __future__ import annotations
 import tooling
+import paths
 tooling.activate()
 
 import argparse
@@ -133,9 +134,9 @@ def main() -> int:
     args = ap.parse_args()
 
     project = Path(args.project).resolve()
-    spec_path = project / "spec.json"
+    spec_path = paths.p(project, "spec")
     if not spec_path.exists():
-        print("audio_prep: no spec.json in", project, file=sys.stderr)
+        print("audio_prep: no film settings in", project, file=sys.stderr)
         return 1
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
 

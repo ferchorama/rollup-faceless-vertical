@@ -21,7 +21,10 @@ export const Disclaimer: React.FC = () => {
       data-box="disclaimer"
       data-kind="disclaimer"
       style={{
-        position: 'absolute', left: film.disclaimer_left, top: film.disclaimer_top, width: 'fit-content', maxWidth: 660,
+        position: 'absolute', top: film.disclaimer_top, width: 'fit-content', maxWidth: 660,
+        ...(film.disclaimer_center
+          ? {left: '50%', transform: 'translateX(-50%)'}
+          : {left: film.disclaimer_left}),
         fontFamily: FONT_COND, fontWeight: 700, fontSize: 28, lineHeight: '30px', letterSpacing: '0.01em',
         color: 'rgba(255,255,255,0.86)', textShadow: '0 1px 3px rgba(0,0,0,0.9)', whiteSpace: 'nowrap', padding: '0 10px',
         borderRadius: 4, background: 'rgba(0,0,0,0.55)', zIndex: 50,

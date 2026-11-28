@@ -29,8 +29,12 @@ Severity
 """
 from __future__ import annotations
 import tooling
+import paths
+import formats
+import history
+import plan as plan_mod
+import cache
 tooling.activate()
-
 import argparse
 import glob
 import json
@@ -54,8 +58,10 @@ VO_MAX_NO_OUTRO = 89.0   # "ending": "none": the VO is the whole film
 LOUD_MIN, LOUD_MAX, TRUE_PEAK_MAX = -16.5, -13.5, -0.9
 MOTION_MIN, COLOUR_MIN = 1.4, 2.0
 
-REMOTION = tooling.remotion_cmd()
 ENV = dict(os.environ, REMOTION_TELEMETRY="0")
+# REMOTION is resolved lazily: `qc.py static`/`emphasis`/`timing` read project files and
+# must work on a machine where the renderer was never installed. Only the stages that
+# actually render ask for it.
 
 
 # ---------------------------------------------------------------------------
@@ -126,16 +132,21 @@ def load_json(p: Path, default=None):
 
 def stage_static(rep: Report, project: Path):
     S = "static"
-    beats = load_json(project / "beats.resolved.json")
-    spec = load_json(project / "spec.json")
+    beats = load_json(paths.p(project, "beats"))
+    spec = load_json(paths.p(project, "spec"))
     caps = load_json(project / "caption-groups.json")
-    transcript = load_json(project / "transcript.json")
+    transcript = load_json(paths.p(project, "words"))
 
     if not beats:
-        rep.add(S, "beats.resolved.json", "FAIL", "missing; run beats.py")
+        rep.add(S, "beats", "FAIL", f"missing {paths.p(project, 'beats').name}; run beats.py")
         return
-    if not spec:
-        rep.add(S, "spec.json", "FAIL", "missing")
+    if not spec or not (spec.get("scenes") or []):
+        cuts = sorted(p.name for p in (project / "4-cuts").iterdir() if p.is_dir()) if (project / "4-cuts").is_dir() else []
+        choices = [c for c in cuts if c != "FINAL"]
+        rep.add(S, "spec present", "FAIL",
+                (f"no film settings at the project level: a multi-cut project has one spec per cut. "
+                 f"Rename the cut you delivered to FINAL (one of: {', '.join(choices) or 'none'})"
+                 if choices else "no film settings; write plan.json + spec.json"))
         return
 
     # --- duration arithmetic ---
@@ -146,7 +157,7 @@ def stage_static(rep: Report, project: Path):
 
     # ending is optional: "designed" (outro/end scene appended) or "none"
     # (the film stops 0.3-0.5 s after the last VO word, audio faded, no outro)
-    ending = (load_json(project / "spec.json", {}) or {}).get("ending", "designed")
+    ending = (load_json(paths.p(project, "spec"), {}) or {}).get("ending", "designed")
     # The 81 s ceiling exists to leave room for the outro inside the 90 s window. With no
     # outro the voice may run to VO_MAX_NO_OUTRO, so the film still ends under 90 s.
     vo_max = VO_MAX_NO_OUTRO if ending == "none" else VO_MAX
@@ -238,12 +249,14 @@ def stage_static(rep: Report, project: Path):
             + (f", mismatched {counters_bad[:2]}" if counters_bad else "")
             + (f", {unchecked} with no display string" if unchecked else ""))
 
-    # --- every chart beat carries a source line ---
-    chart_types = {"bars", "gauge", "prob", "counter", "hook"}
-    no_source = [s["beat"] for s in spec.get("scenes", [])
-                 if s.get("type") in chart_types and not s.get("source")]
-    rep.add(S, "charts carry a source", "PASS" if not no_source else "FAIL",
-            f"{len(no_source)} without: {no_source[:3]}" if no_source else "all")
+    # --- no provenance on screen: the user's standing rule is NO REFERENCES ---
+    # Every chart beat used to be REQUIRED to carry a "source" string, which is how source
+    # footnotes kept leaking into renders (a film can end up printing "2022: Nasdaq -56% ..."
+    # under a chart to satisfy this gate). Provenance belongs in SOURCES.md, never on screen.
+    with_source = [s["beat"] for s in spec.get("scenes", []) if s.get("source")]
+    rep.add(S, "no source line on screen", "PASS" if not with_source else "FAIL",
+            f"{len(with_source)} with a source: {with_source[:3]}" if with_source
+            else "provenance stays in SOURCES.md")
 
     # --- sound design restraint ---
     sfx = spec.get("sfx", [])
@@ -260,10 +273,140 @@ def stage_static(rep: Report, project: Path):
     else:
         rep.add(S, "sfx planned", "WARN", "no effects; deliberate silence?")
 
+    # --- the voice must drive the picture, not just the clock --------------------
+    energy = paths.load(project, "energy", None) or {}
+    if energy:
+        frames = int(energy.get("frames") or 0)
+        st = energy.get("stats") or {}
+        need = int(float(vo_total or total or 0) * float(energy.get("fps") or 30) * 0.98) or 1
+        rep.add(S, "audio envelope covers the voice", "PASS" if frames >= need else "FAIL",
+                f"{frames} frames vs {need} needed")
+        rep.add(S, "audio envelope is dynamic", "PASS" if float(st.get("std") or 0) >= 0.02 else "WARN",
+                f"std {float(st.get('std') or 0):.3f}, {int(st.get('onsets') or 0)} onsets")
+    else:
+        rep.add(S, "audio envelope present", "WARN",
+                "no audio-envelope.json (run scripts/audio_analysis.py); "
+                "the camera and glow cannot react to the voice")
+
+    music = spec.get("music")
+    gain = float(spec.get("music_gain", 0.14))
+    duck = float(spec.get("music_duck", 0.45))
+    if music:
+        ok = gain <= 0.2 and 0 < duck < 1
+        rep.add(S, "music bed sits under the voice", "PASS" if ok else "FAIL",
+                f"gain {gain:.2f} (<=0.20), duck to {duck:.0%} while speaking")
+    else:
+        rep.add(S, "music bed", "INFO", "none (silence between words; deliberate?)")
+
+    # --- the plan: was this film given a shape, or did it inherit the last one? ------
+    plan_doc = paths.load(project, "plan", None) or {}
+    fmt_name = str(plan_doc.get("format") or spec.get("format") or "")
+    if fmt_name:
+        rep.add(S, "format known", "PASS" if formats.get(fmt_name) else "FAIL", fmt_name)
+        wb = formats.word_problems()
+        rep.add(S, "format budgets fit 195-215 words", "PASS" if not wb else "FAIL",
+                "; ".join(wb[:2]) if wb else f"{len(formats.names())} formats on the shelf")
+    else:
+        rep.add(S, "format declared", "WARN",
+                "no format in spec or plan; the sections fall back to whatever the last film did")
+    plan_problems = plan_mod.check(project, spec)
+    rep.add(S, "plan complete and followed", "PASS" if not plan_problems else "FAIL",
+            "; ".join(plan_problems[:2]) if plan_problems else f"{len(plan_doc.get('beats') or [])} sections")
+    diff = str(plan_doc.get("different_from_last") or "").strip()
+    rep.add(S, "plan says how it differs", "PASS" if len(diff) >= 12 else "FAIL",
+            diff[:90] if diff else "empty: say what this film does that the last one did not")
+
+    # --- cross-film variety: the gate the skill never had ---------------------------
+    fp = history.fingerprint(spec, paths.load(project, "film", None), plan_doc)
+    similarity, why = history.compare(fp)
+    rep.add(S, f"differs from recent films (similarity < {history.FAIL_AT})",
+            "PASS" if similarity < history.WARN_AT else "WARN" if similarity < history.FAIL_AT else "FAIL",
+            f"{similarity:.2f}" + (("; " + why[0]) if why else ""))
+
     # --- theme declared and known ---
     theme = spec.get("theme", "broadcast")
     known = ("broadcast", "terminal", "poster", "harvest")
     rep.add(S, "theme known", "PASS" if theme in known else "FAIL", theme)
+
+    # --- shot grammar: variety is a gate, not a hope ------------------------------
+    # The complaint this exists to prevent: every film is the same scenes in the same
+    # order with a new number in them. A variety gate turns that into a FAIL.
+    from collections import Counter as _Counter
+
+    def _longest_run(seq: list[str]) -> int:
+        best = run = 0
+        for i, v in enumerate(seq):
+            run = run + 1 if i and v == seq[i - 1] else 1
+            best = max(best, run)
+        return best
+
+    scenes = spec.get("scenes", []) or []
+    treat_default = str(spec.get("default_treatment") or "chart-led")
+    treats = [str(sc.get("treatment") or treat_default) for sc in scenes]
+    types = [str(sc.get("type") or "") for sc in scenes]
+
+    if len(scenes) >= 4:
+        t_run = _longest_run(types)
+        rep.add(S, "no 3 scenes of one type in a row", "PASS" if t_run <= 2 else "FAIL", f"longest run {t_run}")
+        top_type, top_n = _Counter(types).most_common(1)[0]
+        share = top_n / max(len(types), 1)
+        rep.add(S, "no scene type over 55% of the film", "PASS" if share <= 0.55 else "FAIL",
+                f"{top_type} {top_n}/{len(types)} = {share:.0%}")
+        distinct = len(set(treats))
+        top_treat, top_tn = _Counter(treats).most_common(1)[0]
+        rep.add(S, "shot grammar varied (>=2 treatments)", "PASS" if distinct >= 2 else "FAIL",
+                f"{distinct} of 3 used; {top_treat} {top_tn}/{len(treats)}")
+        rep.add(S, "treatments repeat <=3 in a row", "PASS" if _longest_run(treats) <= 3 else "WARN",
+                f"longest run {_longest_run(treats)}")
+
+    hidden = [str(sc.get("beat")) for sc in scenes
+              if str(sc.get("treatment") or treat_default) == "photo-led"
+              and (sc.get("rows") or sc.get("items") or sc.get("points"))]
+    rep.add(S, "photo-led beats carry no hidden data", "PASS" if not hidden else "WARN",
+            (", ".join(hidden[:4]) + " (the graphic is withheld; keep the data out of the spec)") if hidden else "none")
+
+    photo_led_no_bg = [str(sc.get("beat")) for sc in scenes
+                       if str(sc.get("treatment") or treat_default) == "photo-led" and not sc.get("bg")]
+    rep.add(S, "photo-led beats have a photograph", "PASS" if not photo_led_no_bg else "FAIL",
+            ", ".join(photo_led_no_bg[:4]) + " (the photograph is the whole beat; without one the frame is empty)"
+            if photo_led_no_bg else "all")
+
+    # --- the triple hook holds the first three seconds ----------------------------
+    # Frame 0 is the thumbnail, the loop target and the only frame every viewer sees. It
+    # must carry all three hooks at full size: the text band, the spoken line, the visual.
+    hook_scenes = [sc for sc in scenes if str(sc.get("type")) == "hook"]
+    first = scenes[0] if scenes else {}
+    rep.add(S, "first scene is the hook", "PASS" if str(first.get("type")) == "hook" else "FAIL",
+            f"beat {first.get('beat')} is {first.get('type')}" if scenes else "no scenes")
+    if beats_list := (beats.get("beats") or []):
+        hold = float(beats_list[0].get("duration") or 0)
+        rep.add(S, "the hook holds >= 3.0 s", "PASS" if hold >= 3.0 else "FAIL",
+                f"first beat {hold:.2f}s (the triple hook needs the first three seconds)")
+    hook_photo = [str(sc.get("beat")) for sc in hook_scenes
+                  if str(sc.get("treatment") or treat_default) == "photo-led"]
+    rep.add(S, "the hook keeps its visual (not photo-led)", "PASS" if not hook_photo else "FAIL",
+            ", ".join(hook_photo) + " (photo-led withholds the chart, so the visual hook is missing)"
+            if hook_photo else "chart shown on every hook")
+
+    # --- arrangement variety: a type that always draws itself the same way -----------------
+    # `bars` with one layout in a 19-beat film is the "same graphics every time" complaint.
+    ARRANGEMENTS = {"bars": 3, "counter": 3}
+
+    def _arr(sc: dict) -> str:
+        return f"{sc.get('type')}:{sc.get('variant') or 'rows'}"
+
+    arrs = [_arr(sc) for sc in scenes]
+    if len(scenes) >= 4:
+        a_run = _longest_run(arrs)
+        rep.add(S, "no 3 beats share type + arrangement", "PASS" if a_run <= 2 else "FAIL",
+                f"longest run {a_run}")
+    for t in ("bars", "counter"):
+        idx = [i for i, sc in enumerate(scenes) if str(sc.get("type")) == t]
+        if len(idx) < 3:
+            continue
+        used = {arrs[i] for i in idx}
+        rep.add(S, f"{t} beats use >=2 arrangements", "PASS" if len(used) >= 2 else "FAIL",
+                f"{len(used)} of {ARRANGEMENTS[t]} across {len(idx)} beats: " + ", ".join(sorted(used)))
 
     # --- no faces, no claims about people as imagery ---
     imgs = []
@@ -277,18 +420,30 @@ def stage_static(rep: Report, project: Path):
 # stage 2: build (tsc + film.json)
 # ---------------------------------------------------------------------------
 
-def stage_build(rep: Report, project: Path):
-    """The Remotion template compiles (tsc) and film.json is complete."""
+def stage_build(rep: Report, project: Path, use_cache: bool = True):
+    """The Remotion template compiles (tsc) and film.json is complete.
+
+    `tsc --noEmit` costs ~11 s and depends only on remotion/src + package.json + tsconfig, so a
+    green result is cached under a hash of exactly those files (scripts/cache.py). Any edit
+    invalidates it; `--no-cache` bypasses it."""
     S = "build"
-    rdir = tooling.remotion_dir()
-    tsc = rdir / "node_modules" / "typescript" / "bin" / "tsc"
-    r = sh([tooling.node(), str(tsc), "--noEmit"], cwd=rdir)
-    rep.add(S, "tsc", "PASS" if r.returncode == 0 else "FAIL", (r.stdout or r.stderr)[-200:] or "clean")
-    film = load_json(project / "film.json")
+    c = cache.Cache(project, use_cache)
+    hit = c.get("tsc", project)
+    if hit:
+        rep.add(S, "tsc", "PASS", f"cached: remotion/ unchanged since {cache.Cache.when(hit)}")
+    else:
+        rdir = tooling.remotion_dir()
+        tsc = rdir / "node_modules" / "typescript" / "bin" / "tsc"
+        r = sh([tooling.node(), str(tsc), "--noEmit"], cwd=rdir)
+        ok = r.returncode == 0
+        rep.add(S, "tsc", "PASS" if ok else "FAIL", (r.stdout or r.stderr)[-200:] or "clean")
+        if ok:
+            c.put("tsc", project)
+    film = load_json(paths.p(project, "film"))
     if not film:
         rep.add(S, "film.json", "FAIL", "missing; run build_film.py")
         return
-    pub = project / "public"
+    pub = paths.public_dir(project)
     miss = [p for p in [film["vo"], film["brand"]["logo"]] + [s["src"] for s in film["sfx"]]
             + [s.get("bg") for s in film["scenes"] if s.get("bg")] if not (pub / p).is_file()]
     rep.add(S, "staged assets", "PASS" if not miss else "FAIL", f"{len(miss)} missing {miss[:3]}")
@@ -307,7 +462,7 @@ def stage_emphasis(rep: Report, project: Path):
     * the highlight effect has no outline by construction (components/Emph.tsx)
     Also checks the background photo, food-photo, caption-size and brand-bug floors."""
     S = "emphasis"
-    em = load_json(project / "emphasis.json", None)
+    em = load_json(paths.p(project, "emphasis"), None)
     if em is None:
         rep.add(S, "emphasis.json present", "FAIL", "re-run build_film.py with a transcript")
     else:
@@ -315,7 +470,7 @@ def stage_emphasis(rep: Report, project: Path):
         rep.add(S, "every highlight anchored to a word", "PASS" if not un else "FAIL",
                 "; ".join(f"{e['beat']} {e['sel']} say={e['say']!r}" for e in un[:6]) or
                 f"{len(em.get('events', []))} anchored")
-    film = load_json(project / "film.json", {}) or {}
+    film = load_json(paths.p(project, "film"), {}) or {}
     bad = []
     for sc in film.get("scenes", []):
         ats = [e["at"] for e in sc.get("emph", [])]
@@ -328,17 +483,17 @@ def stage_emphasis(rep: Report, project: Path):
 
 def _floors(rep, project, S):
     # a real, topic-related, tinted background photo behind every beat (2026-11-25)
-    spec0 = load_json(project / "spec.json", {}) or {}
+    spec0 = load_json(paths.p(project, "spec"), {}) or {}
     nobg = [sc["beat"] for sc in spec0.get("scenes", [])
             if not sc.get("bg") or not (project / sc["bg"]).exists()]
     rep.add(S, "background photo on every beat", "PASS" if not nobg else "FAIL",
             ", ".join(nobg[:6]) or f"{len(spec0.get('scenes', []))} beats")
     _bg_topic(rep, project, S, spec0)
     _bg_food(rep, project, S, spec0)
-    cap = load_json(project / "capcfg.json", {}) or {}
+    cap = load_json(paths.p(project, "caption_cfg"), {}) or {}
     cs = float(cap.get("size", 0))
     rep.add(S, f"caption size >= {CAPTION_MIN_SIZE}px", "PASS" if cs >= CAPTION_MIN_SIZE else "FAIL", f"{cs:g}px")
-    spec = load_json(project / "spec.json", {}) or {}
+    spec = load_json(paths.p(project, "spec"), {}) or {}
     bw = float((spec.get("brand") or {}).get("width", 0))
     rep.add(S, f"brand bug width >= {BRAND_MIN_WIDTH}px", "PASS" if bw >= BRAND_MIN_WIDTH else "FAIL", f"{bw:g}px")
 
@@ -364,10 +519,10 @@ def _bg_food(rep, project, S, spec):
 
 def _beat_words(project):
     """Spoken words per beat id, lower-case, punctuation stripped."""
-    words = load_json(project / "transcript.json", []) or []
+    words = load_json(paths.p(project, "words"), []) or []
     if isinstance(words, dict):
         words = words.get("words", [])
-    beats = (load_json(project / "beats.resolved.json", {}) or {}).get("beats", [])
+    beats = (load_json(paths.p(project, "beats"), {}) or {}).get("beats", [])
     out = {}
     for b in beats:
         toks = [re.sub(r"[^\w$.,-]", "", w.get("text", "").lower()).strip(".,") for w in words
@@ -413,8 +568,8 @@ def stage_timing(rep: Report, project: Path):
       at least 6 dB under the VO (mean level x volume)."""
     import re as _re
     S = "timing"
-    al = load_json(project / "align.json", None)
-    cap = project / "skill_captions.json"
+    al = load_json(paths.p(project, "words_aligned"), None)
+    cap = paths.p(project, "captions")
     if al is None:
         rep.add(S, "align.json present", "FAIL", "run scripts/align_vo.py (forced alignment of the VO)")
     elif cap.exists():
@@ -443,7 +598,7 @@ def stage_timing(rep: Report, project: Path):
                 k += n
             rep.add(S, "caption pages switch on word boundaries", "PASS" if not bad else "FAIL",
                     "; ".join(bad[:5]) or f"{len(glist)} pages")
-    spec = load_json(project / "spec.json", {}) or {}
+    spec = load_json(paths.p(project, "spec"), {}) or {}
     sfx = spec.get("sfx", [])
     cnt = {}
     for s in sfx:
@@ -467,21 +622,49 @@ def stage_timing(rep: Report, project: Path):
     rep.add(S, "sfx >= 6 dB under the VO", "PASS" if not loud else "FAIL", "; ".join(loud[:4]) or f"VO mean {vo} dB")
 
 
-def stage_overlap(rep: Report, project: Path):
+def _first_error(text: str, limit: int = 220) -> str:
+    """The sentence that says why a render failed, not the bottom of the stack.
+
+    A React throw inside the renderer prints a long stack; the useful line is the message
+    ("SFX budget broken: …", "GSAP …", a TypeError). Looking for it turns a 300-character
+    tail of `at performWorkOnRoot` into the actual defect."""
+    lines = [ln.strip() for ln in (text or "").splitlines() if ln.strip()]
+    for ln in lines:
+        if ln.startswith("at ") or ln.startswith("file:") or ln.startswith("{"):
+            continue
+        if "rror" in ln or "broken" in ln or "not found" in ln or "undefined" in ln:
+            return ln[:limit]
+    return (lines[-1] if lines else "no output")[:limit]
+
+
+def stage_overlap(rep: Report, project: Path, use_cache: bool = True):
     """Dense element-box audit (scripts/dom_audit.mjs: renderStill + [data-box] probe): every 0.1 s plus every tween
     boundary, real glyph boxes, logos, the terminal prompt/caret, the brand bug and the
     live caption words. The CLI layout pass samples 9 moments and skips anything marked
     data-layout-ignore, which is how a logo over a price and a caret over a letter
-    shipped. A touch lasting under two frames during a slide-in is WARN, not FAIL."""
+    shipped. A touch lasting under two frames during a slide-in is WARN, not FAIL.
+
+    The audit re-renders ~155 stills (~11 s here) and depends only on film.json and
+    remotion/, so a completed run is cached under a hash of those; `--no-cache` forces it."""
     S = "overlap"
-    script = Path(__file__).with_name("dom_audit.mjs")
-    r = subprocess.run([tooling.node(), str(script), "--project", str(project), "--step", "0.5"],
-                       capture_output=True, text=True, cwd=str(tooling.remotion_dir()))
-    rep_path = project / "qc" / "overlap.json"
+    c = cache.Cache(project, use_cache)
+    rep_path = paths.checks_dir(project) / "overlap.json"
+    hit = c.get("audit", project)
+    if hit and rep_path.is_file():
+        rep.add(S, "audit", "PASS", f"cached: film.json and remotion/ unchanged since {cache.Cache.when(hit)}")
+    else:
+        script = Path(__file__).with_name("dom_audit.mjs")
+        r = subprocess.run([tooling.node(), str(script), "--project", str(project), "--step", "0.5"],
+                           capture_output=True, text=True, cwd=str(tooling.remotion_dir()))
+        if rep_path.is_file():
+            c.put("audit", project)
+        else:
+            rep.add(S, "overlap audit ran", "FAIL", _first_error(r.stderr or r.stdout))
+            return
     try:
         data = json.loads(rep_path.read_text(encoding="utf-8"))
     except Exception:
-        rep.add(S, "overlap audit ran", "FAIL", (r.stderr or r.stdout)[-300:])
+        rep.add(S, "overlap audit readable", "FAIL", str(rep_path))
         return
     fails = [f for f in data["findings"] if f["severity"] == "FAIL"]
     warns = [f for f in data["findings"] if f["severity"] != "FAIL"]
@@ -496,6 +679,12 @@ def stage_overlap(rep: Report, project: Path):
             f"{len(mk)} oval" + "".join(f" | {f['scene']} {f['a']} {f['b']}" for f in mk[:4]))
     fails = [f for f in fails if f["kind"] != "marker-shape"]
     warns = [f for f in warns if f["kind"] != "marker-shape"]
+    hook_bad = [f for f in data["findings"] if f["kind"] in ("hook-missing", "hook-pop-in")]
+    rep.add(S, "frame 0 carries all three hooks", "PASS" if not hook_bad else "FAIL",
+            (", ".join(f"{f['a']} {f['b']}" for f in hook_bad[:4])) if hook_bad
+            else "text band + visual at full size on frame 0")
+    fails = [f for f in fails if not f["kind"].startswith("hook-")]
+    warns = [f for f in warns if not f["kind"].startswith("hook-")]
     al_f = [f for f in fails if f["kind"] == "align"]
     rep.add(S, "labels centred on ticks (3 px) / groups share an edge (4 px)", "PASS" if not al_f else "FAIL",
             f"{len(al_f)} persistent" + "".join(f" | {f['scene']} {f['a']} {f['b']}" for f in al_f[:6]))
@@ -519,10 +708,10 @@ def stage_logos(rep: Report, project: Path):
     size of its role within 10%. See references/look.md, "Logo anchoring"."""
     S = "logos"
     r = subprocess.CompletedProcess([], 0, "", "")
-    if not (project / "qc" / "logos.json").exists():
+    if not (paths.checks_dir(project) / "logos.json").exists():
         stage_overlap(Report(), project)   # dom_audit.mjs writes overlap.json and logos.json together
     try:
-        data = json.loads((project / "qc" / "logos.json").read_text(encoding="utf-8"))
+        data = json.loads((paths.checks_dir(project) / "logos.json").read_text(encoding="utf-8"))
     except Exception:
         rep.add(S, "logo audit ran", "FAIL", (r.stderr or r.stdout)[-300:])
         return
@@ -540,15 +729,24 @@ def stage_logos(rep: Report, project: Path):
                  f"{len(hits)}: " + " | ".join(f"{h['scene']} {h['logo']} {h['msg']}" for h in hits[:4])))
 
 
-FIRST_LAST_SSIM_MAX = 0.60   # mid-frame SSIM, hook vs closing scene (2026-11-25)
+FIRST_LAST_SSIM_MAX = 0.60   # ending: none — the closer must differ from the hook
+LOOP_SSIM_MIN = 0.90         # ending: designed — the loop must close on frame 0
 
 
 def first_last_distinct(rep: Report, project: Path, video: Path | None, S: str):
-    """The closing scene must not repeat the hook (2026-11-25: "the final scene seems
-    identical to the first one"). Spec: different scene type, background photo and text.
-    Video: SSIM of the two scenes' mid frames (greyscale, 270x480) must be <= 0.60."""
+    """Which ending does this film owe?
+
+    `ending: designed` ends on the loop: the last voice beat IS the frame-0 component, so
+    type, background and text must match the hook and the two mid frames must be near
+    identical (SSIM >= 0.90). `ending: none` has no loop: the last beat is a forward-looking
+    closer that must differ from the hook (SSIM <= 0.60).
+
+    These used to be checked as one rule ("the closing scene must differ"), which failed
+    every film that had a loop and contradicted the loop law in SKILL.md. The spec now
+    declares which ending it wants and the gate checks that ending."""
     import re as _re
-    spec = load_json(project / "spec.json", {}) or {}
+    spec = load_json(paths.p(project, "spec"), {}) or {}
+    ending = str(spec.get("ending") or "designed")
     sc = spec.get("scenes", [])
     if len(sc) < 2:
         return
@@ -556,32 +754,42 @@ def first_last_distinct(rep: Report, project: Path, video: Path | None, S: str):
     same = [k for k in ("type", "bg") if a.get(k) == b.get(k)]
     if (a.get("lines") or a.get("text")) == (b.get("lines") or b.get("text")):
         same.append("text")
-    rep.add(S, "closing scene differs from hook (spec)", "PASS" if not same else "FAIL",
-            f"same {', '.join(same)}" if same else f"{a.get('type')}/{Path(a.get('bg','')).stem} vs {b.get('type')}/{Path(b.get('bg','')).stem}")
+    if ending == "designed":
+        rep.add(S, "loop closes on frame 0 (spec: same type, bg, text)", "PASS" if len(same) == 3 else "FAIL",
+                f"matches {', '.join(same)}" if same else "the last beat is not the frame-0 component")
+    else:
+        rep.add(S, "closing scene differs from hook (spec)", "PASS" if not same else "FAIL",
+                f"same {', '.join(same)}" if same else
+                f"{a.get('type')}/{Path(a.get('bg','')).stem} vs {b.get('type')}/{Path(b.get('bg','')).stem}")
     if not video:
         return
-    beats = (load_json(project / "beats.resolved.json", {}) or {}).get("beats", [])
+    beats = (load_json(paths.p(project, "beats"), {}) or {}).get("beats", [])
     if len(beats) < 2:
         return
     def mid(bt):
         return (float(bt["start"]) + float(bt["end"])) / 2
-    tmp = project / "qc"
+    tmp = paths.checks_dir(project)
     tmp.mkdir(exist_ok=True)
     fr = []
     for name, t in (("first", mid(beats[0])), ("last", mid(beats[-1]))):
         p = tmp / f"ssim_{name}.png"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.3f}", "-i", str(video), "-frames:v", "1",
+        subprocess.run([tooling.ffmpeg(), "-v", "error", "-y", "-ss", f"{t:.3f}", "-i", str(video), "-frames:v", "1",
                         "-vf", "scale=270:480,format=gray", str(p)], check=False)
         fr.append(p)
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(fr[0]), "-i", str(fr[1]), "-lavfi", "ssim", "-f", "null", "-"],
+    r = subprocess.run([tooling.ffmpeg(), "-hide_banner", "-i", str(fr[0]), "-i", str(fr[1]), "-lavfi", "ssim", "-f", "null", "-"],
                        capture_output=True, text=True)
     m = _re.search(r"All:([0-9.]+)", r.stderr)
     if not m:
-        rep.add(S, "closing scene differs from hook (SSIM)", "WARN", "ssim not measured")
+        rep.add(S, "ending measured (SSIM)", "WARN", "ssim not measured")
         return
     v = float(m.group(1))
-    rep.add(S, f"closing scene differs from hook (SSIM <= {FIRST_LAST_SSIM_MAX})",
-            "PASS" if v <= FIRST_LAST_SSIM_MAX else "FAIL", f"SSIM {v:.3f} (mid frames {mid(beats[0]):.2f}s vs {mid(beats[-1]):.2f}s)")
+    frames = f"mid frames {mid(beats[0]):.2f}s vs {mid(beats[-1]):.2f}s"
+    if ending == "designed":
+        rep.add(S, f"loop closes on frame 0 (SSIM >= {LOOP_SSIM_MIN})",
+                "PASS" if v >= LOOP_SSIM_MIN else "FAIL", f"SSIM {v:.3f} ({frames})")
+    else:
+        rep.add(S, f"closing scene differs from hook (SSIM <= {FIRST_LAST_SSIM_MAX})",
+                "PASS" if v <= FIRST_LAST_SSIM_MAX else "FAIL", f"SSIM {v:.3f} ({frames})")
 
 
 def stage_frames(rep: Report, project: Path, video: Path, theme: str):
@@ -590,9 +798,9 @@ def stage_frames(rep: Report, project: Path, video: Path, theme: str):
     if not video or not Path(video).exists():
         rep.add(S, "video present", "FAIL", str(video))
         return
-    out = project / "qc" / "frames"
+    out = paths.checks_dir(project) / "frames"
     out.mkdir(parents=True, exist_ok=True)
-    beats = load_json(project / "beats.resolved.json", {}) or {}
+    beats = load_json(paths.p(project, "beats"), {}) or {}
     bs = beats.get("beats", [])
     vo_total = float(beats.get("vo_total", 0))
 
@@ -643,13 +851,17 @@ def stage_frames(rep: Report, project: Path, video: Path, theme: str):
         if p.exists():
             rep.add(S, "loop frame sampled", "INFO", p.name)
 
-    # captions must be absent in beat 1 (the hook box carries it)
-    capstart = None
-    for sc in (load_json(project / "spec.json", {}) or {}).get("scenes", []):
-        if sc.get("beat") == "hook":
-            capstart = sc.get("captions_start")
-    rep.add(S, "captions off in beat 1", "INFO",
-            "hook beat carries the frame" if capstart is None else str(capstart))
+    # captions must be present from the first spoken word (references/density.md: the hook box
+    # does NOT carry a muted viewer; the caption does)
+    capfile = paths.p(project, "captions")
+    capdata = load_json(capfile, {}) or {}
+    cgroups = capdata.get("groups") or []
+    if cgroups:
+        c0 = float(cgroups[0].get("start") or 0)
+        rep.add(S, "captions start at the first word", "PASS" if c0 <= 0.15 else "FAIL",
+                f"first page at {c0:.2f}s (the hook must be readable muted)")
+    else:
+        rep.add(S, "captions start at the first word", "WARN", f"no caption pages in {capfile.name}")
 
 
 # ---------------------------------------------------------------------------
@@ -741,6 +953,8 @@ def main(argv=None) -> int:
     ap.add_argument("--project", required=True)
     ap.add_argument("--video", default=None)
     ap.add_argument("--report", default=None)
+    ap.add_argument("--no-cache", action="store_true",
+                    help="re-run tsc and the DOM audit even when nothing they read has changed")
     args = ap.parse_args(argv)
 
     project = Path(args.project).resolve()
@@ -757,7 +971,7 @@ def main(argv=None) -> int:
     if args.stage in ("all", "static"):
         stage_static(rep, project)
     if args.stage in ("all", "build"):
-        stage_build(rep, project)
+        stage_build(rep, project, not args.no_cache)
     if args.stage in ("all", "static", "emphasis"):
         stage_emphasis(rep, project)
     if args.stage in ("all", "static"):
@@ -765,7 +979,7 @@ def main(argv=None) -> int:
     if args.stage in ("all", "static", "timing"):
         stage_timing(rep, project)
     if args.stage in ("all", "overlap", "edge", "align"):
-        stage_overlap(rep, project)
+        stage_overlap(rep, project, not args.no_cache)
     if args.stage in ("all", "logos"):
         stage_logos(rep, project)
     if args.stage in ("all", "frames"):
@@ -784,7 +998,7 @@ def main(argv=None) -> int:
                          "vo": [VO_MIN, VO_MAX], "total_max": TOTAL_MAX,
                          "loudness": [LOUD_MIN, LOUD_MAX], "true_peak": TRUE_PEAK_MAX,
                          "motion_min": MOTION_MIN, "colour_min": COLOUR_MIN}}
-    path = Path(args.report) if args.report else (project / "qc" / "qc.json")
+    path = Path(args.report) if args.report else (paths.checks_dir(project) / "qc.json")
     return rep.emit(path, meta)
 
 

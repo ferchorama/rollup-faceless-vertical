@@ -130,12 +130,38 @@ fewer of them.
 - Levels are measured to a common peak by `sfx.py` (−6 dBFS), so the number in the
   spec is a mix decision, not a guess about the source.
 
+## The voice drives the picture too
+
+The transcript makes the voice the *clock*. `scripts/audio_analysis.py` makes it the
+*energy*, from the same recording:
+
+```bash
+python scripts/audio_analysis.py --project .     # -> 2-voice/audio-envelope.json
+```
+
+ffmpeg decodes to mono f32 (no scipy, no librosa, no new dependency); numpy computes a
+per-frame RMS curve at the film's fps and a spectral-flux onset list. `build_film.py` copies
+it into `film.json`, and `remotion/src/lib/audio.ts` exposes `energyAt`, `onsetPulse`,
+`energyWindow` and `musicVolume`.
+
+What uses it:
+
+| Consumer | Uses | Effect |
+|---|---|---|
+| `Backdrop` camera | `energyAt`, `onsetPulse` | the dolly breathes with the loudness and gets a small kick on an onset |
+| `Backdrop` glow | both | an accent radial that lifts on the stressed syllable |
+| `Film` music bed | `energyWindow` | the bed ducks under the speech |
+| text | nothing | **type never moves after it lands** — audio may not touch a text transform |
+
+Gates: the envelope must cover the voice (frames >= 0.98 x VO seconds) and must actually
+move (`std >= 0.02`). A flat read cannot make a film react, and the report says so.
+
 ## The mix
 
 | Element | Level |
 |---|---|
 | Voice | unity, untouched |
-| Music bed (if licensed) | about 0.14 under the voice, ducked, fade out 0.5 s before the outro |
+| Music bed (`spec.music`) | `music_gain` 0.14 across the whole film, ducked to 45% while the voice speaks (driven by the envelope, not a guess), faded in over 0.8 s and out over 0.9 s |
 | One-shot SFX | 3-6 dB over the bed |
 | Outro audio | exactly as in its file |
 

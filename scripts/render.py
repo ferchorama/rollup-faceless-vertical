@@ -14,6 +14,8 @@ tooling.activate()
 import argparse, json, os, subprocess, sys, time
 from pathlib import Path
 
+import paths
+
 
 def run(cmd, cwd=None):
     print("run:", " ".join(str(c) for c in cmd), flush=True)
@@ -32,14 +34,15 @@ def main() -> int:
     ap.add_argument("--keep-raw", action="store_true")
     a = ap.parse_args()
     proj = Path(a.project).resolve()
-    film = json.loads((proj / "film.json").read_text(encoding="utf-8"))
+    film_path = paths.p(proj, "film")
+    film = json.loads(film_path.read_text(encoding="utf-8"))
     out = (proj / a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     raw = out.with_name(out.stem + ".raw.mp4")
     conc = a.concurrency or max(2, min(8, (os.cpu_count() or 4) // 2))
     entry = tooling.remotion_dir() / "src" / "index.ts"
     base = [*tooling.remotion_cmd(), "render", entry, "Film"]
-    common = ["--props", proj / "film.json", "--public-dir", proj / "public", "--codec=h264",
+    common = ["--props", film_path, "--public-dir", film_path.parent / "public", "--codec=h264",
               f"--crf={28 if a.draft else 18}", "--pixel-format=yuv420p", "--audio-codec=aac",
               f"--concurrency={conc}", "--gl=angle", "--image-format=jpeg"]
     if a.draft:

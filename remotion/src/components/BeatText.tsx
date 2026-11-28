@@ -4,6 +4,7 @@ import {useFilm, useScene} from '../lib/ctx';
 import {FONT_HEAD, INK} from '../lib/palette';
 import {backOut, clamp01, lerp, power4Out, tween} from '../lib/anim';
 import {LOOKS} from '../themes/looks';
+import {treatmentOf} from '../lib/treatments';
 
 /**
  * The beat line (64 / 56 / 48 px by length, text-wrap balance, top 300). Kinetic: every word springs in on
@@ -48,14 +49,17 @@ export const BeatText: React.FC = () => {
   const text = String(scene.text ?? '');
   if (!text) return null;
   const look = LOOKS[film.theme];
-  const size = beatSize(text, film.text_scale);
+  const treatment = treatmentOf(scene.treatment, film.default_treatment);
+  const size = Math.round(beatSize(text, film.text_scale) * treatment.text.scale);
   const at = Number(scene.first_word_at ?? 0.1);
   return (
     <div
       data-box="beat-text"
       data-kind="text"
+      data-treatment={treatment.label}
       style={{
-        position: 'absolute', left: 126, top: 300, width: 648, zIndex: 3, transformOrigin: '0% 50%', textWrap: 'balance',
+        position: 'absolute', left: 126, top: treatment.text.top, width: 648, zIndex: 3, transformOrigin: '0% 50%',
+        textWrap: 'balance', textAlign: treatment.text.align,
         fontFamily: FONT_HEAD, fontWeight: 900, fontSize: size, lineHeight: 1.02, letterSpacing: '-1.8px', textTransform: 'uppercase',
         color: INK, ...look.beatText, ...(look.beatText.fontSize ? {fontSize: look.beatText.fontSize} : {}),
       }}

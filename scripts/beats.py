@@ -29,6 +29,8 @@ import argparse
 import json
 from pathlib import Path
 
+import paths
+
 
 def load_words(path: Path) -> list[dict]:
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -119,7 +121,9 @@ def main() -> int:
     }
     dest = Path(args.out)
     dest.mkdir(parents=True, exist_ok=True)
-    (dest / "beats.resolved.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    beats_path = paths.out(dest, "beats")
+    beats_path.parent.mkdir(parents=True, exist_ok=True)
+    beats_path.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
 
     print(f"{'beat':10} {'start':>7} {'end':>7} {'dur':>6}  anchor")
     for b in resolved:

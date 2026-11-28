@@ -331,6 +331,132 @@
         "bytes": 181470
       },
       "peak_dbfs": -4.59
+    },
+    "whoosh-fast": {
+      "key": "whoosh-fast",
+      "file": "assets\\sfx\\whoosh-fast.wav",
+      "kind": "one-shot",
+      "desc": "Fast rising swish, 1.2 s source",
+      "licence": "licensed",
+      "shippable": true,
+      "source": "user-supplied 2026-11-27 (whooshes/fast-whoosh.mp3); the user authorised use",
+      "added": "2026-11-27T17:07:32Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 0.792,
+        "bytes": 152098
+      },
+      "peak_dbfs": -4.59
+    },
+    "whoosh-plain": {
+      "key": "whoosh-plain",
+      "file": "assets\\sfx\\whoosh-plain.wav",
+      "kind": "one-shot",
+      "desc": "Plain swish, 0.6 s source",
+      "licence": "licensed",
+      "shippable": true,
+      "source": "user-supplied 2026-11-27 (whooshes/simple-whoosh.mp3); the user authorised use",
+      "added": "2026-11-27T17:07:33Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 0.336,
+        "bytes": 64666
+      },
+      "peak_dbfs": -4.59
+    },
+    "whoosh-clean": {
+      "key": "whoosh-clean",
+      "file": "assets\\sfx\\whoosh-clean.wav",
+      "kind": "one-shot",
+      "desc": "Clean short swish, 0.48 s source",
+      "licence": "licensed",
+      "shippable": true,
+      "source": "user-supplied 2026-11-27 (whooshes/whoosh-clean.mp3); the user authorised use",
+      "added": "2026-11-27T17:07:33Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 0.443,
+        "bytes": 85214
+      },
+      "peak_dbfs": -4.59
+    },
+    "whoosh-dark": {
+      "key": "whoosh-dark",
+      "file": "assets\\sfx\\whoosh-dark.wav",
+      "kind": "one-shot",
+      "desc": "Dark low swish, 1.4 s source",
+      "licence": "licensed",
+      "shippable": true,
+      "source": "user-supplied 2026-11-27 (whooshes/whoosh-dark.mp3); the user authorised use",
+      "added": "2026-11-27T17:07:33Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 0.708,
+        "bytes": 136024
+      },
+      "peak_dbfs": -4.59
+    },
+    "whoosh-jump": {
+      "key": "whoosh-jump",
+      "file": "assets\\sfx\\whoosh-jump.wav",
+      "kind": "one-shot",
+      "desc": "Snappy jump swish, 0.34 s source",
+      "licence": "licensed",
+      "shippable": true,
+      "source": "user-supplied 2026-11-27 (whooshes/whoosh-jump.mp3); the user authorised use",
+      "added": "2026-11-27T17:07:33Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 0.321,
+        "bytes": 61704
+      },
+      "peak_dbfs": -4.59
+    },
+    "whoosh-sfx": {
+      "key": "whoosh-sfx",
+      "file": "assets\\sfx\\whoosh-sfx.wav",
+      "kind": "one-shot",
+      "desc": "General swish, 1.0 s source",
+      "licence": "licensed",
+      "shippable": true,
+      "source": "user-supplied 2026-11-27 (whooshes/whoosh-sfx.mp3); the user authorised use",
+      "added": "2026-11-27T17:07:34Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 0.381,
+        "bytes": 73234
+      },
+      "peak_dbfs": -4.59
+    },
+    "whoosh-wind": {
+      "key": "whoosh-wind",
+      "file": "assets\\sfx\\whoosh-wind.wav",
+      "kind": "one-shot",
+      "desc": "Airy wind swish, 0.65 s source",
+      "licence": "licensed",
+      "shippable": true,
+      "source": "user-supplied 2026-11-27 (whooshes/whoosh-wind.mp3); the user authorised use",
+      "added": "2026-11-27T17:07:34Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 0.452,
+        "bytes": 86930
+      },
+      "peak_dbfs": -4.58
     }
   },
   "policy": "Real recordings only. No synthesized or generated sounds."

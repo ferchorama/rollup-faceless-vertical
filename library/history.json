@@ -1,0 +1,50 @@
+{
+ "films": [
+  {
+   "date": "2026-11-27",
+   "id": "2026-11-27-fed-hike",
+   "format": "thesis",
+   "theme": "broadcast",
+   "scene_types": [
+    "hook",
+    "step",
+    "gauge",
+    "bars",
+    "counter"
+   ],
+   "treatments": [
+    "chart-led",
+    "type-led",
+    "chart-led",
+    "chart-led",
+    "type-led"
+   ],
+   "variants": [
+    "hook:rows",
+    "step:rows",
+    "gauge:rows",
+    "bars:rows",
+    "counter:hero"
+   ],
+   "grounds": [
+    "black",
+    "black",
+    "black",
+    "black",
+    "black"
+   ],
+   "backgrounds": [
+    "fed-eccles",
+    "nasdaq-marketsite",
+    "fomc-meeting",
+    "nyse-facade",
+    "bitcoin-and-dollars"
+   ],
+   "music": false,
+   "transitions": {},
+   "mean_shot": 13.72,
+   "sections": 5,
+   "project": "."
+  }
+ ]
+}

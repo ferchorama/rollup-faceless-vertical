@@ -94,10 +94,35 @@ the audit reports a repeated problem once per scene:
 
 House rules layered on top:
 
-- `console_warning` is **FAIL**, not a warning. A GSAP target that does not exist is
-  a broken tween, and the check may still report `ok`.
+- A `[data-box]` element that never reports a rect is **FAIL**, not a warning: the audit
+  measured nothing for that scene, so a clean result means nothing.
 - `line_unread`, `text_below_floor`, `dead_stretch` are WARN, and each needs a
   decision recorded in the report.
+
+## What stage 1 checks about the *shape* of the film
+
+Beyond timings and captions, `qc.py static` checks that this film is not a rerun of the last
+one. These are the gates that did not exist before, and each one exists because a delivered
+film failed the thing it measures:
+
+| Gate | FAILs when |
+|---|---|
+| `plan complete and followed` | `plan.json` is missing or incomplete, or the scene roles do not match its order |
+| `first scene is the hook` | the film does not open on a `hook` scene |
+| `the hook holds >= 3.0 s` | the first beat is shorter than three seconds |
+| `the hook keeps its visual (not photo-led)` | a hook uses `photo-led`, which withholds the chart |
+| `frame 0 carries all three hooks` | the audit found `hook-band` or `hook-plot` absent or under 0.95 opacity at frame 0 |
+| `plan says how it differs` | `different_from_last` is shorter than a sentence |
+| `format known` / `format budgets fit 195-215 words` | the format is not on the shelf, or does not total 190-215 words |
+| `shot grammar varied (>=2 treatments)` | a film of 4+ beats uses one treatment throughout |
+| `no 3 beats share type + arrangement` | three consecutive beats are drawn identically |
+| `<type> beats use >=2 arrangements` | a type that appears 3+ times uses one arrangement |
+| `differs from recent films (similarity < 0.72)` | the fingerprint of this film is too close to one of the last five (`library/history.json`) |
+| `audio envelope covers the voice` / `is dynamic` | the envelope is missing, shorter than the VO, or flat |
+| `music bed sits under the voice` | `music_gain` > 0.20, or no ducking configured |
+| `loop closes on frame 0` / `closing scene differs` | the ending does not match the mode `spec.ending` declares |
+
+Every one prints the number it measured, so a FAIL names its own fix.
 
 ## Stage 2b — overlap (5-10 s, the gate that sees collisions)
 
@@ -105,9 +130,9 @@ House rules layered on top:
 python scripts/qc.py overlap --project .        # wraps: node scripts/dom_audit.mjs --project . --step 0.1
 ```
 
-Mounts every beat plus the captions in headless Chrome (the CLI's own puppeteer and
-chrome-headless-shell), seeks the GSAP timeline every 0.1 s and at every tween
-start/end, and measures real glyph boxes. It flags, as FAIL:
+Mounts every beat plus the captions in headless Chrome (Remotion's own browser), seeks the
+composition every 0.1 s and at every scene boundary, and measures real glyph boxes from the
+`[data-box]` attributes. It flags, as FAIL:
 
 | Kind | Meaning |
 |---|---|
