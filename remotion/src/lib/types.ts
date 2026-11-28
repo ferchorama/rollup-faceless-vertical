@@ -1,6 +1,8 @@
 /** The contract between scripts/build_film.py and the Remotion template (film.json). */
 export type ThemeName = 'broadcast' | 'terminal' | 'poster' | 'harvest';
 export type EmphasisMode = 'highlight' | 'dialogue' | 'none';
+/** The shot grammar: what the beat is visually, independent of what its data is. */
+export type TreatmentName = 'chart-led' | 'type-led' | 'photo-led';
 
 export type CapWord = {text: string; at: number; off: number};
 export type CapGroup = {start: number; end: number; words: CapWord[]};
@@ -45,6 +47,8 @@ export type SceneSpec = {
   bg?: string; // public-dir relative photo
   bg_pos?: string;
   bg_tint?: number;
+  treatment?: TreatmentName; // chart-led | type-led | photo-led (defaults to the film's)
+  variant?: string; // arrangement inside a scene type: bars rows|columns|lollipop, counter rows|hero|split
   first_word_at?: number | null;
   emph: EmphEvent[]; // spoken-order emphasis, resolved to beat-relative seconds
   unspoken: string[];
@@ -69,9 +73,11 @@ export type Film = {
   vo_limit: [number, number]; // min, max seconds for this ending mode
   ending: 'designed' | 'none';
   theme: ThemeName;
+  default_treatment?: TreatmentName;
   brand: {logo: string; top: number; right: number; width: number};
   disclaimer?: string;
   disclaimer_top: number;
+  disclaimer_center?: boolean;  // centre the line on the frame instead of the content column
   disclaimer_left: number;
   caption_top: number;
   caption_height: number;
@@ -81,6 +87,12 @@ export type Film = {
   text_scale: number;
   transition: {frames: number; kind: string; per: Record<string, string>};
   ticker?: string[];
+  /** per-frame loudness and onsets from scripts/audio_analysis.py; absent = no reactivity */
+  energy?: {fps: number; duration: number; frames: number; rms: number[]; smooth: number[]; onsets: {t: number; strength: number}[]};
+  /** the music bed, public-dir relative; absent = no bed */
+  music?: string;
+  music_gain?: number; // base gain, before ducking
+  music_duck?: number; // the gain multiplier while the voice is speaking
   scenes: SceneSpec[];
   sfx: SfxHit[];
   captions: SkillCaptionData;

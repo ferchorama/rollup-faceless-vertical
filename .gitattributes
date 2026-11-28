@@ -1,0 +1,25 @@
+# Source files are LF; assets are binary.
+#
+# Without this, a Windows editor or `Set-Content` rewrites a file with CRLF and git reports
+# every line as changed: scripts/qc.py once showed a 1006-line diff for ~280 real lines.
+# `*.ps1` is deliberately excluded: PowerShell is happy either way and the committed file is
+# CRLF, so normalising it would add churn for no benefit.
+* text=auto eol=lf
+*.ps1 -text
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.mp4 binary
+*.mov binary
+*.wav binary
+*.mp3 binary
+*.m4a binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.zip binary

@@ -1,17 +1,22 @@
-# Themes — three motion-graphics systems for one story
+# Themes — four skins for one story
 
-A theme is not a palette swap. It changes what the decoration is, how data is drawn,
-how the type behaves, and which motion is guaranteed. The beat plan, the timings, the
-safe rect, the source lines and the caption contract are identical across themes, so
-three cuts of the same script can be compared on craft instead of content.
+A theme changes what the decoration is, how the type behaves, and which motion is
+guaranteed. It does **not** change the running order or the arrangement: the sections come
+from the `format` ([formats.md](formats.md)), what is visually in charge comes from the
+`treatment`, and how a graphic is drawn comes from the `variant`.
+
+That split is deliberate. A theme can only restyle the parts a scene already has, so four
+themes over one beat plan used to produce four versions of the same film. Structure now
+lives in three places a theme cannot touch, which is what makes two cuts of one script
+differ without changing a word.
 
 ```json
 // spec.json
-{ "theme": "broadcast" }   // broadcast | terminal | poster
+{ "theme": "broadcast" }   // broadcast | terminal | poster | harvest
 ```
 
 ```bash
-python scripts/build_film.py --spec spec.json --beats beats.resolved.json --out .
+python scripts/build_film.py --spec 4-cuts/FINAL/film-settings.json --beats 2-voice/beats.json --out .
 ```
 
 ## The three
@@ -57,9 +62,10 @@ accent bars slicing the lower third, oversized numerals.
 
 ## What every theme must obey
 
-These are not negotiable, and `themes.py` cannot opt out of them:
+These are not negotiable, and a theme cannot opt out of them:
 
-- **The safe rect.** `x 126..780`, `y 288..1248`. Decoration may bleed; text may not.
+- **The safe rect.** `x 126..780`, `y 288..1248` (the numbers every component uses and
+  `qc.py overlap`/`edge` measure). Decoration may bleed; text may not.
 - **The caption band.** `y 1116..1240` belongs to the captions. A theme's decorated
   elements start below `1268` or stay above `1116`.
 - **The brand bug.** Top-right, `top 214`. A theme that puts a strip at `y 232` (the
@@ -69,17 +75,20 @@ These are not negotiable, and `themes.py` cannot opt out of them:
   dimmer rule.
 - **Determinism.** No `Date.now()`, no timers, no `Math.random()`. Every tween is a
   function of timeline time.
-- **One decoration pass.** A theme adds markup and tweens; it never re-times a scene.
+- **One decoration pass.** A theme adds markup and style; it never re-times a scene and never
+  moves content.
 
 ## Adding a fourth theme
 
-1. Add three functions to `scripts/themes.py`: `_<name>_css(accent)`,
-   `_<name>_energy(scene, beat, accent)`, and an entry in `THEMES` with a `label`.
-2. `css()` returns styles only. `energy()` returns `(markup, js)`; the js is appended
-   to the scene timeline, so use absolute seconds inside the beat.
+1. Add the name in two places: `THEME_NAMES` in `scripts/build_film.py` and `ThemeName` in
+   `remotion/src/lib/types.ts`.
+2. Add its `Look` to `LOOKS` in `remotion/src/themes/looks.ts` (bar fill, cap, track, value
+   and source styling), and its decoration to `remotion/src/themes/ThemeDecor.tsx` as pure
+   functions of `t`.
 3. Put every decorative element on `data-layout-ignore`. The layout audit treats any
    text it can see as content it must protect; a ticker is texture, not copy.
-4. Run `check` until `layout`, `contrast` and `runtime` are all zero errors.
+4. `npx tsc --noEmit` in `remotion/`, then `python scripts/qc.py overlap --project .` for the
+   safe zone and `python scripts/qc.py static --project .` for the name.
 5. Render 12 s and measure: `python measure_energy.py` should show motion above 1.4
    and colour above 2%.
 
@@ -119,8 +128,8 @@ rounded gradient bars.
 
 The terminal ticker reads `spec.ticker` (a list of short strings such as
 `"TG21 $57.3K"`). Feed it the story's own series; the built-in instrument list is only a
-fallback. `qc.py static` takes the known theme names from `themes.THEMES`, so a new
-theme is recognised as soon as it is registered there.
+fallback. `qc.py static` takes the known theme names from the same tuple in
+`build_film.py`, so a new theme is recognised as soon as it is registered in both files.
 
 ### Terminal gutter
 

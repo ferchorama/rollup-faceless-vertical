@@ -7,6 +7,7 @@ import {LightLeaks} from '../components/LightLeaks';
 import {BeatText} from '../components/BeatText';
 import {FreeLogos} from '../components/Logos';
 import {LOOKS} from '../themes/looks';
+import {bodyStyle, treatmentOf} from '../lib/treatments';
 import {FONT_UI, SOURCE_Y} from '../lib/palette';
 import {Hook} from './Hook';
 import {Bars} from './Bars';
@@ -33,6 +34,7 @@ export const SceneView: React.FC<{scene: SceneSpec}> = ({scene}) => {
   const startFrame = Math.round(scene.start * fps);
   const t = (frame - startFrame) / fps;
   const look = LOOKS[film.theme];
+  const treatment = treatmentOf(scene.treatment, film.default_treatment);
   const Body = BY_TYPE[scene.type];
   if (!Body) throw new Error(`unknown scene type '${scene.type}' for beat ${scene.beat}`);
   return (
@@ -42,7 +44,9 @@ export const SceneView: React.FC<{scene: SceneSpec}> = ({scene}) => {
         <LightLeaks />
         <AbsoluteFill>
           <BeatText />
-          <Body />
+          <div style={bodyStyle(treatment)}>
+            <Body />
+          </div>
           <FreeLogos />
           {scene.source ? (
             <div

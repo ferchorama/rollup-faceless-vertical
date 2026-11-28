@@ -7,6 +7,7 @@ import {fade} from '@remotion/transitions/fade';
 import {wipe} from '@remotion/transitions/wipe';
 import {clockWipe} from '@remotion/transitions/clock-wipe';
 import {FilmContext} from './lib/ctx';
+import {musicVolume} from './lib/audio';
 import type {Film} from './lib/types';
 import {useFontsReady} from './lib/fonts';
 import {SceneView} from './scenes/SceneView';
@@ -107,6 +108,7 @@ export const FilmComposition: React.FC<Film> = (film) => {
           </>
         ) : null}
         <Audio src={staticFile(film.vo)} />
+        {film.music ? <Audio src={staticFile(film.music)} volume={(f) => musicVolume(film, f)} /> : null}
         <Sfx />
       </AbsoluteFill>
     </FilmContext.Provider>

@@ -26,6 +26,8 @@ import math
 import re
 from pathlib import Path
 
+import paths
+
 DEFAULTS = {
     "font_bold": "Barlow",
     "font_regular": "Inter",
@@ -174,7 +176,9 @@ def build(transcript: Path, outdir: Path, cfg: dict) -> dict:
         "total": total,
         "groups": [{"start": r["start"], "end": r["end"], "words": r["cap_words"]} for r in rows],
     }
-    (outdir / "skill_captions.json").write_text(json.dumps(skill, indent=1) + "\n", encoding="utf-8")
+    cap_path = paths.out(outdir, "captions")
+    cap_path.parent.mkdir(parents=True, exist_ok=True)
+    cap_path.write_text(json.dumps(skill, indent=1) + "\n", encoding="utf-8")
     plan = {
         "total_seconds": total,
         "group_count": len(rows),

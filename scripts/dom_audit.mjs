@@ -20,15 +20,29 @@ const req = createRequire(path.join(rdir, "package.json"));
 const {bundle} = req("@remotion/bundler");
 const {renderStill, selectComposition, openBrowser} = req("@remotion/renderer");
 
-const film = JSON.parse(fs.readFileSync(path.join(project, "film.json"), "utf8"));
+// the same resolver as scripts/paths.py: new layout first, old layout second
+const resolveIn = (p, roles) => {
+  for (const rel of roles) {
+    const full = path.join(p, rel);
+    if (fs.existsSync(full)) return full;
+  }
+  return path.join(p, roles[roles.length - 1]);
+};
+const filmPath = resolveIn(project, ["4-cuts/FINAL/film-timeline.json", "film.json"]);
+const publicDir = path.join(path.dirname(filmPath), "public");
+const qcdir = path.join(project, fs.existsSync(path.join(project, "5-checks")) ? "5-checks" : "qc");
+
+const film = JSON.parse(fs.readFileSync(filmPath, "utf8"));
 film.audit = true;
 const SAFE = {left: 120, top: 288, right: 888, lowerRight: 780, bottom: 1248};
-const serveUrl = await bundle({entryPoint: path.join(rdir, "src", "index.ts"), publicDir: path.join(project, "public")});
+const serveUrl = await bundle({entryPoint: path.join(rdir, "src", "index.ts"), publicDir});
 const browser = await openBrowser("chrome", {chromiumOptions: {gl: "angle"}});
 const comp = await selectComposition({serveUrl, id: "Film", inputProps: film, puppeteerInstance: browser});
 
 const frames = new Set();
 for (let t = 0.3; t < film.total - 0.05; t += step) frames.add(Math.round(t * film.fps));
+// frame 0 is the thumbnail, the loop target and the only frame every viewer sees: audit it
+frames.add(0);
 film.scenes.forEach((s) => { frames.add(Math.round(s.start * film.fps) + 3); frames.add(Math.round((s.start + 2.4) * film.fps)); });
 const list = [...frames].filter((f) => f < comp.durationInFrames).sort((a, b) => a - b);
 
@@ -39,7 +53,7 @@ const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b
 const SKIP_PAIRS = new Set(["brand|captions", "brand|disclaimer"]);
 for (const f of list) {
   let rec = null;
-  await renderStill({serveUrl, composition: comp, inputProps: film, frame: f, output: path.join(project, "qc", "audit.jpg"),
+  await renderStill({serveUrl, composition: comp, inputProps: film, frame: f, output: path.join(qcdir, "audit.jpg"),
     imageFormat: "jpeg", puppeteerInstance: browser, chromiumOptions: {gl: "angle"},
     onBrowserLog: (l) => { if (l.text.startsWith("__RBOX__")) rec = JSON.parse(l.text.slice(8)); }});
   if (!rec) continue;
@@ -59,6 +73,20 @@ for (const f of list) {
     if (hit(a, b)) findings.push({severity: "FAIL", kind: "box", scene: sc, first: f / film.fps, last: f / film.fps, a: a.id, b: b.id});
   }
   for (const c of rec.circles) if (Math.abs(c.w - c.h) > 1) findings.push({severity: "FAIL", kind: "marker-shape", scene: sc, a: `${c.w}`, b: `${c.h}`});
+
+  // The triple hook must be complete on frame 0: no pop-in, nothing still arriving, or the
+  // thumbnail is half a hook and the loop has a seam. `hook-band` is the text hook, `hook-plot`
+  // the visual one (references/script.md).
+  if (f <= 1 && film.scenes[0] && film.scenes[0].type === "hook") {
+    for (const id of ["hook-band", "hook-plot"]) {
+      const b = rec.boxes.find((x) => x.id === id);
+      if (!b || b.w < 2 || b.h < 2) {
+        findings.push({severity: "FAIL", kind: "hook-missing", scene: film.scenes[0].beat, first: 0, last: 0, a: id, b: "absent at frame 0"});
+      } else if (b.o < 0.95) {
+        findings.push({severity: "FAIL", kind: "hook-pop-in", scene: film.scenes[0].beat, first: 0, last: 0, a: id, b: `opacity ${b.o} at frame 0`});
+      }
+    }
+  }
   if (f / film.fps - sceneAt(f).start > 2.0) for (const b of vis.filter((x) => x.kind === "logo")) {
     logos++;
     const role = b["logoRole"]; const size = Math.sqrt(b.w * b.h) / (b["slot"] === "free" ? 1 : 1);
@@ -69,9 +97,12 @@ for (const f of list) {
     if (b["slot"] === "free") logoFindings.push({kind: "unanchored", scene: sc, logo: b.id, msg: "free position"});
   }
 }
-await browser.close();
+// Remotion's HeadlessBrowser.close() destructures its argument ({silent}), so calling it with
+// no argument throws "Cannot destructure property 'silent' of 'undefined'". Before this fix the
+// audit wrote its JSON and then crashed on the way out, exit code 1 on every run.
+await browser.close({silent: true});
 const uniq = (arr) => { const m = new Map(); for (const x of arr) { const k = `${x.kind}|${x.scene}|${x.a}|${x.b}|${x.logo}`; if (!m.has(k)) m.set(k, x); } return [...m.values()]; };
-fs.mkdirSync(path.join(project, "qc"), {recursive: true});
-fs.writeFileSync(path.join(project, "qc", "overlap.json"), JSON.stringify({findings: uniq(findings).map((x) => ({...x, kind: x.kind === "box" ? "text" : x.kind}))}, null, 1));
-fs.writeFileSync(path.join(project, "qc", "logos.json"), JSON.stringify({logos, role_sizes: roleSizes, findings: uniq(logoFindings)}, null, 1));
+fs.mkdirSync(qcdir, {recursive: true});
+fs.writeFileSync(path.join(qcdir, "overlap.json"), JSON.stringify({findings: uniq(findings).map((x) => ({...x, kind: x.kind === "box" ? "text" : x.kind}))}, null, 1));
+fs.writeFileSync(path.join(qcdir, "logos.json"), JSON.stringify({logos, role_sizes: roleSizes, findings: uniq(logoFindings)}, null, 1));
 console.log(`dom_audit: ${list.length} frames, ${findings.length} box findings, ${logoFindings.length} logo findings`);

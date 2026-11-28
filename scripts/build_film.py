@@ -32,6 +32,8 @@ import shutil
 import sys
 from pathlib import Path
 
+import paths
+
 SKILL = Path(__file__).resolve().parent.parent
 
 # --- geometry enforced on 1080x1920 ------------------------------------------
@@ -47,6 +49,13 @@ VIOLET = "#B57BFF"
 ACCENT = {"black": YELLOW, "red": RED, "mint": MINT, "amber": AMBER, "blue": BLUE, "violet": VIOLET}
 THEME_NAMES = ("broadcast", "terminal", "poster", "harvest")
 SCENE_TYPES = ("hook", "bars", "counter", "quote", "step", "gauge", "prob", "stack", "closer")
+#: The shot grammar: what the beat is visually, independent of what its data is.
+TREATMENT_NAMES = ("chart-led", "type-led", "photo-led")
+#: Arrangements inside a scene type. A type with one arrangement is why every film looks alike.
+VARIANTS = {
+    "bars": ("rows", "columns", "lollipop"),
+    "counter": ("rows", "hero", "split"),
+}
 
 BG_TINT = 0.70   # black over the photo: text and graphics must stay readable
 VO_MIN, VO_MAX, VO_MAX_NO_OUTRO = 61.0, 81.0, 89.0
@@ -347,7 +356,7 @@ class Stage:
 
     def __init__(self, project: Path, out: Path):
         self.project = project
-        self.pub = out / "public"
+        self.pub = paths.out(out, "film").parent / "public"
         self.pub.mkdir(parents=True, exist_ok=True)
         self.missing: list[str] = []
         self.done: dict[str, str] = {}
@@ -457,6 +466,31 @@ def build_scene(scene: dict, beat: dict, spec: dict, stage: Stage) -> dict:
     t = scene["type"]
     if t not in SCENE_TYPES:
         raise SystemExit(f"build_film: unknown scene type '{t}' for beat {scene['beat']} (have: {', '.join(SCENE_TYPES)})")
+    treat = scene.get("treatment")
+    if treat is not None and treat not in TREATMENT_NAMES:
+        raise SystemExit(f"build_film: unknown treatment '{treat}' for beat {scene['beat']} "
+                         f"(have: {', '.join(TREATMENT_NAMES)})")
+    effective = treat or spec.get("default_treatment", "chart-led")
+    if effective == "photo-led" and not scene.get("bg"):
+        # the photo IS the beat; without one the frame renders nearly empty
+        raise SystemExit(f"build_film: beat {scene['beat']} is photo-led but has no bg "
+                         f"(photo-led needs a background photo, or use chart-led/type-led)")
+    if effective == "photo-led" and t == "hook":
+        # the triple hook needs its visual on frame 0, and photo-led withholds exactly that
+        raise SystemExit(f"build_film: beat {scene['beat']} is a hook and cannot be photo-led "
+                         f"(the visual hook is the chart; use chart-led or type-led)")
+    variant = scene.get("variant")
+    if variant is not None:
+        allowed = VARIANTS.get(t)
+        if not allowed:
+            raise SystemExit(f"build_film: scene type '{t}' has no variants; drop variant "
+                             f"'{variant}' from beat {scene['beat']}")
+        if variant not in allowed:
+            raise SystemExit(f"build_film: unknown variant '{variant}' for {t} on beat {scene['beat']} "
+                             f"(have: {', '.join(allowed)})")
+        if t == "counter" and variant == "split" and len(scene.get("items") or []) != 2:
+            raise SystemExit(f"build_film: counter variant 'split' needs exactly 2 items "
+                             f"(beat {scene['beat']} has {len(scene.get('items') or [])})")
     ground = scene.get("ground", "black")
     accent = scene.get("accent") or ACCENT.get(ground, YELLOW)
     scene = anchor_scene_times(scene, beat)
@@ -504,10 +538,10 @@ def main() -> int:
     args = ap.parse_args()
 
     spec_path = Path(args.spec).resolve()
-    project = spec_path.parent
+    project = paths.project_of(spec_path)
     out = Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    tpath = Path(args.transcript) if args.transcript else project / "transcript.json"
+    tpath = Path(args.transcript) if args.transcript else paths.p(project, "words")
     if tpath.exists():
         tw = json.loads(tpath.read_text(encoding="utf-8"))
         tw = tw.get("words", tw) if isinstance(tw, dict) else tw
@@ -515,16 +549,25 @@ def main() -> int:
                      "start": float(w["start"]), "end": float(w["end"])} for i, w in enumerate(tw)]
     else:
         print(f"build_film: WARNING no transcript at {tpath}; emphasis and logos cannot be anchored")
-    cpath = Path(args.captions) if args.captions else project / "skill_captions.json"
+    cpath = Path(args.captions) if args.captions else paths.p(project, "captions")
     if not cpath.exists():
         raise SystemExit(f"build_film: {cpath} missing; run captions.py first")
     captions = json.loads(cpath.read_text(encoding="utf-8"))
 
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
     bdata = json.loads(Path(args.beats).read_text(encoding="utf-8"))
+    # the voice's loudness curve (scripts/audio_analysis.py); optional, the film still builds
+    energy = paths.load(project, "energy", None)
+    if not energy:
+        print("build_film: WARNING no audio-envelope.json; the picture will not react to the voice "
+              "(run scripts/audio_analysis.py)")
     theme = spec.get("theme", "broadcast")
     if theme not in THEME_NAMES:
         raise SystemExit(f"build_film: unknown theme '{theme}' (have: {', '.join(THEME_NAMES)})")
+    default_treatment = spec.get("default_treatment", "chart-led")
+    if default_treatment not in TREATMENT_NAMES:
+        raise SystemExit(f"build_film: unknown default_treatment '{default_treatment}' "
+                         f"(have: {', '.join(TREATMENT_NAMES)})")
     ending = spec.get("ending", "designed")
     stage = Stage(project, out)
     fonts = ["Barlow-ExtraBold.ttf", "Barlow-Black.ttf", "Barlow-Bold.ttf", "Inter-var.ttf", "BarlowCondensed-Bold.ttf"]
@@ -552,6 +595,12 @@ def main() -> int:
         sfx.append({"at": float(h["at"]), "src": p, "duration": float(h.get("duration", 1.0)),
                     "volume": float(h.get("volume", 0.6))})
     has_disc = bool(spec.get("disclaimer"))
+    music_pub = None
+    if spec.get("music"):
+        music_pub, _ = stage.put(spec["music"], ("assets/audio", "music"))
+        if music_pub is None:
+            raise SystemExit(f"build_film: music {spec['music']!r} not found "
+                             f"(put it in the project, or in <skill>/assets/audio/)")
     tr = spec.get("transition") or {}
     per = {s["beat"]: s["transition"] for s in spec["scenes"] if s.get("transition")}
     per.setdefault(next((s["beat"] for s in spec["scenes"] if s["type"] == "closer"), "_"), "clockWipe")
@@ -560,10 +609,11 @@ def main() -> int:
         "total": float(bdata["vo_total"]), "vo_total": float(bdata["vo_total"]),
         "vo": vo_pub, "vo_duration": float(bdata.get("media_duration") or bdata["vo_total"]),
         "vo_limit": [VO_MIN, VO_MAX_NO_OUTRO if ending == "none" else VO_MAX],
-        "ending": ending, "theme": theme,
+        "ending": ending, "theme": theme, "default_treatment": default_treatment,
         "brand": {"logo": brand_logo or stage.skill_asset("brand/the_rollup_logo_white_dropshadow.png"),
                   "top": int(brand.get("top", 214)), "right": int(brand.get("right", 96)), "width": int(brand.get("width", 280))},
         "disclaimer": spec.get("disclaimer"),
+        "disclaimer_center": bool(spec.get("disclaimer_center", False)),
         "disclaimer_top": int(spec.get("disclaimer_top", 1216)), "disclaimer_left": int(spec.get("disclaimer_left", 120)),
         "caption_top": int(spec.get("caption_top", 1100 if has_disc else 1116)),
         "caption_height": int(spec.get("caption_height", 112 if has_disc else 124)),
@@ -573,13 +623,23 @@ def main() -> int:
         "text_scale": float(spec.get("text_scale", 1.0)),
         "transition": {"frames": int(tr.get("frames", 12)), "kind": tr.get("kind", "slide"), "per": per},
         "ticker": spec.get("ticker"),
+        "energy": energy,
+        "music": music_pub,
+        "music_gain": float(spec.get("music_gain", 0.14)),
+        "music_duck": float(spec.get("music_duck", 0.45)),
         "scenes": scenes, "sfx": sfx, "captions": captions,
     }
-    (out / "film.json").write_text(json.dumps(film, indent=1) + "\n", encoding="utf-8")
+    film_path = paths.out(out, "film")
+    film_path.parent.mkdir(parents=True, exist_ok=True)
+    film_path.write_text(json.dumps(film, indent=1) + "\n", encoding="utf-8")
     plan = {"id": spec["id"], "fps": film["fps"], "vo_total": film["vo_total"], "total": bdata["total"],
             "scenes": [{"beat": s["beat"], "type": s["type"], "start": s["start"], "duration": s["duration"]} for s in scenes]}
-    (out / "scenes.json").write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
-    (out / "emphasis.json").write_text(json.dumps({"events": EMPHASIS_LOG}, indent=2) + "\n", encoding="utf-8")
+    shots_path = paths.out(out, "shots")
+    shots_path.parent.mkdir(parents=True, exist_ok=True)
+    shots_path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+    emph_path = paths.out(out, "emphasis")
+    emph_path.parent.mkdir(parents=True, exist_ok=True)
+    emph_path.write_text(json.dumps({"events": EMPHASIS_LOG}, indent=2) + "\n", encoding="utf-8")
     bad = [e for e in EMPHASIS_LOG if e["status"] != "ok"]
     print(f"emphasis: {len(EMPHASIS_LOG) - len(bad)} anchored, {len(bad)} unanchored"
           + "".join(f"\n  UNANCHORED {e['beat']} {e['sel']} say={e['say']!r}" for e in bad))

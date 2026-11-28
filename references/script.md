@@ -30,6 +30,19 @@ promise different things the viewer is confused and swipes.
 **Payoff.** Later beats answer the question the hook asked. The final line reads the
 hook box aloud or closes the same loop, and the last frames are the frame-0 component.
 
+**This is measured, not intended.** Four gates hold it:
+
+| Gate | Rule |
+|---|---|
+| `first scene is the hook` | the plan's first section is a `hook` scene |
+| `the hook holds >= 3.0 s` | the first beat lasts at least three seconds |
+| `the hook keeps its visual (not photo-led)` | `photo-led` withholds the chart, so a hook may not use it (the build refuses it too) |
+| `frame 0 carries all three hooks` | the DOM audit renders frame 0 and fails if `hook-band` or `hook-plot` is absent or under 0.95 opacity — nothing still arriving, or the thumbnail is half a hook and the loop has a seam |
+
+The last one is the one that caught a real defect: `bodyStyle` scaled the graphic about the
+frame's left edge instead of the content column's, which dragged a `type-led` hook to x=73,
+outside the 120 px safe edge. Frame 0 is audited now, so that class of error cannot ship.
+
 ### Hook patterns that work
 
 | Pattern | Shape |
@@ -54,28 +67,25 @@ Avoid: a teaser with no fact in it, a definition, a greeting, "in this video".
 - **Two alternate openers** with the same hook box and the same ending, so the first
   line can be swapped without a rewrite.
 
-## Beat structure
+## Beat structure — pick a format, do not reuse the last one
 
-A 13-beat skeleton that fits 60-90 s. Each beat is one number and one picture.
+There is no single skeleton any more. `references/formats.md` has six structures of 4-6
+sections each, and `scripts/plan.py new --format <name>` writes the running order before the
+script exists. The rule is: the **format** decides the sections, and the format must not be
+the one the previous film used (`scripts/history.py` tells you which that was).
 
-| # | Beat | What it does |
-|---|---|---|
-| 1 | Hook | text + spoken + visual, all three |
-| 2 | The give-back | quantifies how much of the move is gone |
-| 3 | The damage | three indices as bars |
-| 4 | The single name | a price ladder with the turn marked |
-| 5 | The other region | a second market's move |
-| 6 | The adjacent asset | crypto, credit, commodities |
-| 7 | Same-day context | two events, side by side, no arrow |
-| 8 | The mechanism | the gauge or the release everyone is watching |
-| 9 | Re-hook | the question again, with the odds |
-| 10 | The counter-argument | who disagrees, and their number |
-| 11 | The quote | one sentence, credited |
-| 12 | The forecast | target, dashed, labelled FORECAST |
-| 13 | Loop + odds | the last line, then the frame-0 component |
+```bash
+python scripts/formats.py          # the shelf
+python scripts/plan.py new --project . --format timeline --thesis "…" --different-from "…"
+```
 
-Beats 9-13 are where most shorts sag: they are still information, but they need the
-same treatment as the hook, not a wall of text.
+The 13-beat news skeleton this skill used to prescribe is now **one** of the six —
+`anatomy` — and even that has five sections, not thirteen. It was the single biggest reason
+two films shared their shape.
+
+The worked example below is a real film built with it. Read it for the *writing*, not for
+the section list: a `thesis` or `one-chart` film would open the same way and then go
+somewhere else entirely.
 
 ## Trim plan
 

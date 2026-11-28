@@ -1,6 +1,6 @@
-﻿---
+---
 name: rollup-faceless-vertical
-description: Build a faceless 9:16 news short (1080x1920, 60-90s) from a topic, a sourced script and a voiceover, ending on an unchanged Rollup outro. Use when asked to make or fix a vertical/faceless/data-driven news short, a TikTok/Reels/Shorts explainer, a triple-hook market video, or to turn a researched story plus a VO into a rendered master. Covers the daily topic scan, sourcing and honesty rules, the script, word-timed karaoke captions, the beat plan snapped to the voice, the scene set, verification gates and the delivery encode. Runs on Remotion (React, rendered frame by frame) and works in any agent harness.
+description: Build a faceless 9:16 news short (1080x1920, 60-90s) from a topic, a sourced script and a voiceover, ending on an unchanged Rollup outro. Use when asked to make or fix a vertical/faceless/data-driven news short, a TikTok/Reels/Shorts explainer, a triple-hook market video, or to turn a researched story plus a VO into a rendered master. Covers the daily topic scan and sourcing rules, choosing one of six script formats, the plan that states how this film differs from the last, the script, word-timed karaoke captions, the beat plan snapped to the voice, the shot grammar (treatment, variant), audio-reactive motion, a ducked music bed, verification gates, the delivery encode and the folder layout. Runs on Remotion (React, rendered frame by frame) and works in any agent harness.
 ---
 
 # The Rollup — faceless vertical short
@@ -28,6 +28,11 @@ caption word and every sound starts on a word from the transcript. A hand-typed
 `5.5s` is the defect this skill exists to remove: it survives one edit and then
 silently desynchronises the whole film.
 
+The third law: **a named person is a quotation.** When the voice says a person's name, that
+beat is a quotation in the house format — kicker, attribution, serif quote with its key phrase
+on an accent block, a stat pill, and the person's portrait cut out over the lower half. Never a
+plain card in body type, never a stock face. `references/quoting.md` is the format.
+
 The second law: **a real asset with a known source, or nothing.** No invented logo,
 no stock photo of a person, no synthesized sound standing in for a recording, no
 number without a line on screen saying where it came from.
@@ -37,16 +42,19 @@ number without a line on screen saying where it came from.
 | When | Read |
 |---|---|
 | Always, first | this file |
+| **Choosing the shape of the film, and proving it is not the last one** | `references/formats.md` |
 | Why a viewer stays, and what loses them | `references/engagement.md` |
 | Choosing and sourcing the story | `references/research.md` |
 | Writing the script and the hook | `references/script.md` |
 | The look, the grid, the type scale | `references/look.md` |
+| **Quoting a person: the one format, and when it is mandatory** | `references/quoting.md` |
 | **Filling the frame, and the mistakes that cost a day** | `references/density.md` |
 | The effects catalogue, and what each beat uses | `references/effects.md` |
-| Three motion-graphics systems | `references/themes.md` |
+| Themes, and how they differ from treatments and variants | `references/themes.md` |
 | Building the scenes | `references/composition.md` |
-| Captions, SFX, the mix | `references/audio.md` |
+| Captions, SFX, the mix, the music bed | `references/audio.md` |
 | The delivery encode, GPU or CPU | `references/hardware.md` |
+| **Where every file goes, and what it is called** | `references/naming.md` |
 | Before you report a file | `references/qc.md` |
 | Where the time goes, and what to run first | `references/performance.md` |
 
@@ -91,21 +99,25 @@ source .tools/env.sh
 ## Pipeline
 
 ```
-1  topic        research.md      scan + score + pick, 7-day dedupe
-2  research     research.md      primary sources, every number dated
-3  script       script.md        195-215 words, triple hook, loop line
-4  voice        audio.md         the VO you were given, or TTS; 61-81 s gate
-5  transcribe   transcribe.mjs    whisper.cpp via Remotion -> transcript.json
-6  beats        beats.py          every scene snapped to its anchor word
-7  captions     captions.py       word-timed pages -> skill_captions.json (SkillCaptions.tsx)
-8  film         build_film.py     spec + beats -> film.json + public/ (Remotion props)
-9  check        qc.py build       tsc + film.json integrity
-9b overlap      qc.py overlap     dom_audit.mjs: [data-box] audit on real stills
-10 stills       stills.mjs        look at the frames before rendering
-11 render       render.py         remotion render --gl=angle + yuv420p CRF re-encode
-12 outro        ffmpeg            append the outro unchanged, letterboxed
-13 encode       encode.py finish  outro append, verified output
-14 qc           qc.md             the gates, with the numbers in the report
+0  shelf        formats.py       pick one of six structures, never the last one used
+1  plan         plan.json        theses + how this film differs from the previous
+2  topic        research.md      scan + score + pick, 7-day dedupe
+3  research     research.md      primary sources, every number dated
+4  script       script.md        195-215 words, one section per plan beat, triple hook
+5  voice        audio.md         the VO you were given, or TTS; 61-81 s gate
+6  transcribe   transcribe.mjs   whisper.cpp via Remotion -> 2-voice/words.json
+7  align        align_vo.py      forced alignment into 2-voice/words-aligned.json
+8  beats        beats.py         every scene snapped to its anchor word
+8b assign       assign.py        pick each beat's arrangement + treatment away from the last films
+9  captions     captions.py      word-timed pages -> 2-voice/captions.json
+9b energy       audio_analysis   the voice's loudness + onsets -> audio-envelope.json
+10 film         build_film.py    spec + beats + energy -> film.json + public/
+11 check        qc.py static     plan, format, variety, timings, captions, geometry
+12 look         stills.mjs       look at the frames before rendering
+13 render       render.py        remotion render --gl=angle + yuv420p CRF re-encode
+14 outro        ffmpeg           append the outro unchanged, letterboxed
+15 deliver      organize.py      layout, READ ME, checks report, history ledger
+16 qc           qc.md            the gates, with the numbers in the report
 ```
 
 ## Quick start
@@ -115,49 +127,60 @@ source .tools/env.sh
 #    powershell -ExecutionPolicy Bypass -File .\setup.ps1
 #    . .\.tools\env.ps1
 
-# 1. a project
-mkdir -p work/short && cd work/short
-#    you supply: assets/vo.mp3, script.txt, spec.json (see references/)
+# 1. a project, in the one layout every project uses (references/naming.md)
+python <skill>/scripts/organize.py new --project "work/2026-11-26 bitcoin-thanksgiving"
+cd "2026-11-26 bitcoin-thanksgiving"
+#    you supply: 2-voice/voice.mp3, 1-script/script.txt
 
-# 2. voice -> timings
-node <skill>/scripts/transcribe.mjs --audio assets/vo.mp3 --out transcript.json --model small.en
+# 2. the shape of the story, before a single scene exists
+python <skill>/scripts/formats.py                       # the shelf
+python <skill>/scripts/plan.py new --project . --format timeline \
+    --thesis "one sentence a person could argue with" \
+    --different-from "what this film does that the last one did not"
 
-# 2b. real word onsets: forced alignment of the VO
-python <skill>/scripts/align_vo.py --audio assets/vo.mp3 \
-    --transcript transcript.json --out align.json --apply transcript.json
-
-# 3. the clock
-python <skill>/scripts/beats.py --transcript transcript.json --beats beats.json --out .
-python <skill>/scripts/align_script.py --transcript transcript.json --script script.txt --out fixes.json
-python <skill>/scripts/captions.py --transcript transcript.json --out . --config capcfg.json
-
-# 4. audio once, in the render's own format (saves ~25 s per render)
+# 3. voice -> words -> the clock
+node <skill>/scripts/transcribe.mjs --audio 2-voice/voice.mp3 --out 2-voice/words.json --model small.en
+python <skill>/scripts/align_vo.py --audio 2-voice/voice.mp3 \
+    --transcript 2-voice/words.json --out 2-voice/words-aligned.json --apply 2-voice/words.json
+python <skill>/scripts/beats.py --transcript 2-voice/words.json --beats beats.json --out .
+python <skill>/scripts/captions.py --transcript 2-voice/words.json --out . --config capcfg.json
+python <skill>/scripts/audio_analysis.py --project .   # loudness + onsets: the picture reacts
 python <skill>/scripts/audio_prep.py --project .
 
-# 5. the picture
-python <skill>/scripts/build_film.py --spec spec.json --beats beats.resolved.json --out .
+# 4. the picture (one scene per plan section, each carrying its role)
+python <skill>/scripts/assign.py --project . --write     # arrangements + treatments, away from the last films
+python <skill>/scripts/build_film.py --spec 4-cuts/FINAL/film-settings.json \
+    --beats 2-voice/beats.json --out .
 
-# 6. verify, look, render
-python <skill>/scripts/qc.py static --project .        # 0.2 s: timings, counters, captions, closing != hook
-python <skill>/scripts/qc.py timing --project .        # 2 s: caption drift vs align.json, SFX budget
+# 5. verify, look, render
+python <skill>/scripts/qc.py static --project .        # plan, format, variety, timings, captions
+python <skill>/scripts/qc.py timing --project .        # caption drift, SFX budget, music duck
 python <skill>/scripts/qc.py build --project .         # tsc + film.json integrity
-python <skill>/scripts/qc.py overlap --project .       # element-box collisions, logo anchoring (real stills)
+python <skill>/scripts/qc.py overlap --project .       # element-box collisions, logo anchoring
 node <skill>/scripts/stills.mjs --project . --at 0,3,12,30,58,76
 python <skill>/scripts/render.py --project . --draft --out out/draft.mp4
 python <skill>/scripts/qc.py frames --project . --video out/draft.mp4
-python <skill>/scripts/render.py --project . --out renders/master.mp4   # --gl=angle, concurrency, CRF re-encode
+python <skill>/scripts/render.py --project . --out renders/master.mp4
 
-# 7. outro + delivery + the last gate
+# 6. outro, delivery, the last gate
 python <skill>/scripts/encode.py finish --src renders/master.mp4 --out final.mp4
 python <skill>/scripts/qc.py delivery --project . --video final.mp4
+
+# 7. put it where a person can find it, and remember it
+python <skill>/scripts/organize.py finish --project . --video final.mp4
 ```
 
-`<skill>` is this folder. `render.py` and `stills.mjs` take the project folder (film.json + public/).
+`<skill>` is this folder. `render.py` and `stills.mjs` take the project folder.
 
 ## Runtime gates
 
 | Gate | Value | Why |
 |---|---|---|
+| Plan | a format on the shelf, a thesis, and a real `different_from_last` | a film with no stated shape inherits the last one |
+| **Triple hook** | **frame 0 carries the text band and the visual at full size (opacity >= 0.95); the hook holds >= 3.0 s; a hook is never `photo-led`** | the first three seconds are the only ones every viewer sees |
+| Variety | similarity **< 0.72** against the last 5 films (`history.py`) | the anti-repeat gate: it fails a rerun |
+| Treatments | **>= 2** of the 3 used in a film of 4+ beats | one treatment everywhere is one look |
+| Arrangements | **>= 2** per scene type that appears 3+ times | six layouts exist; use two of them |
 | Voiceover | **61-81 s** (`ending: designed`), **61-89 s** (`ending: none`) | hard stop above the limit; never time-stretch. With no outro the VO is the film, so it may run to 89 s and the total stays under 90 s |
 | Total with outro | **> 60 s and < 90 s** | platform window; target max 89 s |
 | Script length | 195-215 words | measured at 69-79 s of VO |
@@ -165,6 +188,9 @@ python <skill>/scripts/qc.py delivery --project . --video final.mp4
 | Codec | H.264 + AAC, yuv420p, +faststart | social-safe |
 | Beats | a new visual every 3-5 s | retention |
 | Captions | word-accurate, 2-4 words a page | muted viewing |
+| Audio | envelope covers the VO, loudness std **>= 0.02** | the picture has to react to the voice, not just follow it |
+| Music | gain **<= 0.20**, ducked while speaking | a bed that fights the voice is worse than silence |
+| Loop **or** closer | `designed`: last voice frame matches frame 0 (SSIM **>= 0.90**). `none`: closer differs (SSIM **<= 0.60**) | one ending, not both |
 | Motion energy | mean frame difference **> 1.4** | below this the film reads as a slideshow |
 | Colour | **> 2%** of pixels chromatic | below this it reads as grey |
 
@@ -177,10 +203,16 @@ Measured on 1080x1920 — these are the numbers `qc.py overlap` enforces, not pr
 intersection is far tighter than the "top 180 / bottom 384" rule of thumb:
 
 ```
-x  120 .. 888   (upper band, y 288 .. 840)   w 768
-x  120 .. 780   (lower band, y 840 .. 1248)  w 660
+x  120 .. 888   (hard edge, upper band, y 288 .. 840)
+x  120 .. 780   (hard edge, lower band, y 840 .. 1248)
 y  288 .. 1248  is the only band any text may occupy
 ```
+
+Those are the **hard edges** `qc.py overlap`/`edge` fail at. Content is placed 6 px inside
+them: the content column is `left 126, width 654` (`126..780`), which is why every scene
+component uses those numbers and why a headline placed at 120 measures 120 and trips the
+edge gate. When a document says "126", it is naming the content column; when it says "120",
+it is naming the edge. Both are correct and neither is a place to type text.
 
 - `y < 288` is the Shorts/TikTok top chrome. Nothing readable there.
 - `y > 1248` is the caption bar, handle and action rail. Nothing readable there.
@@ -202,20 +234,30 @@ goes at `y > 1268` (under the caption rail) or `y < 288`; the brand bug occupies
 `top 214`, so a strip at `y 232` collides with it. Bands cross the frame; they never
 cross the words.
 
-## Three motion-graphics systems
+## Three axes, and what each one decides
 
-Pick one theme per film with `"theme"` in `spec.json`. Each changes what the
-decoration is, how data is drawn and which motion is guaranteed — not just colour.
+A film used to have one decision — the theme — and it restyled everything without changing
+anything. There are now four, each answering a different question, and three of them vary
+per beat:
 
-| Theme | Guaranteed motion | Data as | Reads as |
-|---|---|---|---|
-| `broadcast` | a light sweep every ~1.9 s | solid fills, live cap | a broadcast package |
-| `terminal` | a scrolling ticker, a blinking cursor | segmented cells | a live market feed |
-| `poster` | two counter-travelling rotated bars | tall printed blocks | a designed poster |
-| `harvest` | falling leaves, a travelling plaid runner | rounded gradient bars | a warm seasonal card |
+| Axis | Key | Decides | Varies per | Values |
+|---|---|---|---|---|
+| **Format** | `spec.format` + `plan.json` | the sections and their order | film | `anatomy`, `thesis`, `timeline`, `three-numbers`, `one-chart`, `q-and-a` |
+| **Treatment** | `treatment` | what is visually in charge of the beat | beat | `chart-led`, `type-led`, `photo-led` |
+| **Variant** | `variant` | how the graphic is drawn | beat | `bars`: `rows` \| `columns` \| `lollipop`; `counter`: `rows` \| `hero` \| `split` |
+| **Theme** | `spec.theme` | the skin: decoration, type styling, guaranteed motion | film | `broadcast`, `terminal`, `poster`, `harvest` |
 
-Build all three from one spec, then watch each and keep the one that earns the second
-look. Details and the fourth-theme recipe: `references/themes.md`.
+`chart-led` is the default and the old behaviour: type above, graphic filling the band.
+`type-led` grows the headline and compacts the graphic to the lower band. `photo-led` lets
+the photograph carry the beat, drops the type into the lower third and withholds the data
+graphic — so it refuses a beat with no `bg`.
+
+Two films can share a format and a theme and still look unrelated, because the treatments
+and variants differ. That is the point: structure, subject and skin vary independently.
+
+Themes are described in `references/themes.md`. A new theme costs two entries (the name in
+`build_film.py` and `types.ts`) plus a `Look` and some decoration — it is the cheapest of the
+four to add and the least powerful, which is why it no longer carries the variety.
 
 ## What the short is made of
 
@@ -224,12 +266,24 @@ highlight, line 2 accent), one spoken line that adds rather than repeats, and on
 visual that makes the topic obvious before a word is read. Frame 0 has all three at
 full size, so frame 0 is both the thumbnail and the loop target.
 
-**Beats that pay the hook off**, 3-5 s each, each one number and one picture: a bar
-set, a price ladder, a gauge, a probability bar, a quote card, a stacked unit count.
-One idea per beat. Nothing on screen that the voice is not saying at that moment.
+**Beats that pay the hook off**, 3-5 s each, one per section of the plan. Each one number
+and one picture: a bar set, a price ladder, a gauge, a probability bar, a quote card, a
+stacked unit count — drawn as `rows`, `columns` or a `lollipop`, under a `chart-led`,
+`type-led` or `photo-led` treatment. One idea per beat. Nothing on screen that the voice is
+not saying at that moment.
 
-**A loop.** The last beat of the voice section is the frame-0 component, pixel for
-pixel. The VO's final line closes the loop's sentence.
+**A loop, or a closer — one, not both.** These are different endings and the spec picks one:
+
+- `ending: designed` — the last beat of the voice section **is** the frame-0 component,
+  pixel for pixel, then the outro. The loop is the end: `qc.py frames` requires the last
+  voice frame to match frame 0 (SSIM ≥ 0.90) and the closing card to be absent.
+- `ending: none` — there is no loop. The last beat is a forward-looking "what's next" card
+  with its own graphic and its own background, and `qc.py frames` requires it to differ from
+  the hook (SSIM ≤ 0.60).
+
+The old rules contradicted each other here (a mandatory loop *and* a mandatory
+non-hook closer), which is why delivered films resolved it differently. Pick the ending,
+then satisfy that ending's gate.
 
 **The outro**, unchanged, letterboxed, hard cut, no logo or text over it. The brand
 bug is on for the whole VO and off for the outro.
@@ -295,23 +349,41 @@ something is missing, so a render cannot quietly ship a placeholder.
 ```
 SKILL.md
 scripts/
+  organize.py       the project layout: new, check, finish, migrate (references/naming.md)
+  paths.py          resolve a project file by role, in either layout
+  formats.py        the shelf of six script structures
+  plan.py           plan.json: the sections, the thesis, how this film differs
+  assign.py         per-beat arrangement + treatment, allocated away from the last films
+  history.py        the ledger of delivered films + the similarity score
+  cache.py          content-addressed cache for tsc and the DOM audit
   beats.py          transcript -> every scene snapped to its anchor word
   captions.py       transcript -> word-timed karaoke captions composition
   align_script.py   spoken script vs ASR -> auditable text fixes, timings untouched
-  build_film.py     spec.json -> film.json + public/ (Remotion template in remotion/)
+  align_vo.py       forced alignment of the VO -> real word onsets
+  build_film.py     spec.json + beats + energy -> film.json + public/
+  audio_analysis.py the voice's loudness curve and onsets (audio-envelope.json)
+  audio_prep.py     one audio pass in the render's own format
   encode.py         measured CPU/GPU delivery encode, with output verification
   logos.py          the persistent logo library (manifest, ink measurement)
   sfx.py            the persistent SFX library (manifest, licences, levels)
-  themes.py         three motion-graphics systems (broadcast / terminal / poster)
+  fx.py             the effects catalogue, as a lookup (not code that runs)
   measure_energy.py is the frame moving, and is there colour in it
 references/
-  research.md  script.md  look.md  composition.md
-  audio.md     hardware.md  qc.md  engagement.md  themes.md
+  formats.md  naming.md  research.md  script.md  look.md  density.md
+  effects.md  themes.md  composition.md  audio.md  hardware.md  qc.md
+  engagement.md  performance.md  tools.md
+library/
+  history.json      one entry per delivered film (anti-repeat memory)
+remotion/src/
+  lib/treatments.ts chart-led / type-led / photo-led, as tokens
+  lib/audio.ts      loudness and onsets -> camera, glow, music gain
+  themes/looks.ts   the four skins
 assets/
-  fonts/             Barlow 800/900, Inter (OFL, self-hosted)
-  brand/             the white Rollup bug
-  sfx/               the sound library + manifest
-logos/               the logo library + manifest
+  fonts/            Barlow 800/900, Inter (OFL, self-hosted)
+  brand/            the white Rollup bug
+  sfx/              the sound library + manifest
+  audio/            the music bed library
+logos/              the logo library + manifest
 ```
 
 ## When to stop and ask
@@ -324,6 +396,10 @@ Only these are worth a question, and each has one obvious answer:
 4. The outro file is not where it was said to be.
 5. An API key or a license click is required (see Setup). Say exactly which key
    or license, and why this job needs it.
+6. **Which cut is final.** A project with several cuts has no project-level spec until one
+   folder is renamed `FINAL`. Never guess from a version number in a filename; ask, or read
+   it off the delivered file. Everything downstream (`qc.py --project .`, `organize.py
+   finish`) needs that one decision.
 
 Everything else: state the assumption in the report and build it. Do not ask the
 user to install Node, Python, ffmpeg, or a browser — run setup instead.
@@ -400,11 +476,10 @@ user to install Node, Python, ffmpeg, or a browser — run setup instead.
   more than twice; `impact.wav` plays exactly once, on the hook. Every SFX sits
   at least 6 dB under the VO. `qc.py timing` counts uses per file (impact 1,
   others 2) and the level.
-* **The closing scene is not the hook.** No loop-back of the opening graphic: the
-  last scene is a forward-looking "what's next" card (decision date, level to
-  watch) with its own graphic type and its own background photo. `qc.py static`
-  compares type, bg and text; `qc.py frames` FAILS when the hook and closing
-  mid-frames have SSIM > 0.60.
+* **The closing scene follows the ending mode.** `ending: designed` loops (last voice frame
+  == frame 0, SSIM >= 0.90) and appends the outro; `ending: none` ends on a forward-looking
+  "what's next" card that differs from the hook (SSIM <= 0.60). One ending, never both;
+  `qc.py frames` checks whichever the spec declares.
 * **Closing step card** may use `"size": "big"` (108 px values, 32 px labels,
   226 px pitch) with a one-line source so it fills the safe zone.
 * **Chart markers are circles.** A chart SVG's viewBox is its real pixel size with
@@ -433,12 +508,14 @@ conflicts.
 
 ## Ending is optional
 
-Set `"ending"` in spec.json:
+Set `"ending"` in spec.json. It decides which of the two endings you owe, and each has its
+own gate:
 
-* `"designed"` (default): an outro or end scene is appended after the VO. A
-  placeholder outro is a stop-and-ask case.
-* `"none"`: there is no outro and no end scene. The film stops 0.3-0.5 s after
-  the last VO word (the master already ends at `vo_total`, about 0.35 s after
-  `vo_end`). Skip the concat. Make the final with `-c:v copy` and
-  `afade=t=out:st=<vo_end>:d=<tail>` on the audio so there is no click.
+* `"designed"` (default): the last beat of the voice section **is** the frame-0 component
+  (the loop), then the outro is appended unchanged. `qc.py frames` requires the last voice
+  frame to match frame 0 (SSIM >= 0.90). A placeholder outro is a stop-and-ask case.
+* `"none"`: there is no outro and no loop. The film stops 0.3-0.5 s after the last VO word
+  (the master already ends at `vo_total`, about 0.35 s after `vo_end`) on a forward-looking
+  closer that differs from the hook (SSIM <= 0.60). Skip the concat; make the final with
+  `-c:v copy` and `afade=t=out:st=<vo_end>:d=<tail>` on the audio so there is no click.
   `qc.py static` checks the tail is 0.3-0.5 s (`ending none: tail`).

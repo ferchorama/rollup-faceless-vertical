@@ -5,6 +5,8 @@ import {noise2D} from '@remotion/noise';
 import {useFilm, useScene} from '../lib/ctx';
 import {ACCENT_SECOND, GROUNDS, RAIL_Y, YELLOW} from '../lib/palette';
 import {clamp01, map, rnd} from '../lib/anim';
+import {energyAt, onsetPulse} from '../lib/audio';
+import {scrimStyle, treatmentOf} from '../lib/treatments';
 import {ThemeBack, ThemeOverlay} from '../themes/ThemeDecor';
 
 /**
@@ -29,9 +31,16 @@ const Layers: React.FC = () => {
   const accent = scene.accent;
   const dur = scene.duration;
   const p = clamp01(t / Math.max(dur, 0.1));
-  const s = 1 + 0.1 * p + punch(t, scene.emph);
+  // the voice moves the scenery: loudness breathes the dolly, an onset gives it a kick.
+  // Content never moves (only this layer is on the camera).
+  const loud = energyAt(film, t);
+  const wake = onsetPulse(film, t, 0.34);
+  const s = 1 + 0.1 * p + punch(t, scene.emph) + 0.018 * loud + 0.022 * wake;
   const dz = P * (1 - 1 / s);
-  const tint = Number(scene.bg_tint ?? film.bg_tint);
+  const treatmentName = String(scene.treatment ?? film.default_treatment ?? 'chart-led');
+  const tr = treatmentOf(scene.treatment, film.default_treatment);
+  const photoTint = Number(scene.bg_tint ?? (treatmentName === 'chart-led' ? film.bg_tint : tr.photo.tint));
+  const scrim = scrimStyle(tr);
   const push = map(p, 0, 1, 1, 1.08);
   const drift = {x: noise2D('ox', t * 0.12, 1) * 120, y: noise2D('oy', t * 0.1, 5) * 140};
   const layer = (z: number, node: React.ReactNode, key: string) => (
@@ -45,11 +54,12 @@ const Layers: React.FC = () => {
         src={staticFile(String(scene.bg))}
         style={{
           position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover',
-          objectPosition: String(scene.bg_pos ?? '50% 50%'), filter: 'blur(3px) saturate(0.85)',
+          objectPosition: String(scene.bg_pos ?? '50% 50%'), filter: `blur(${tr.photo.blur}px) saturate(0.85)`,
           transform: `scale(${push})`, transformOrigin: '50% 45%',
         }}
       />
-      <div style={{position: 'absolute', inset: 0, background: `rgba(0,0,0,${tint})`}} />
+      <div style={{position: 'absolute', inset: 0, background: `rgba(0,0,0,${photoTint})`}} />
+      {scrim ? <div style={scrim} /> : null}
     </div>
   ) : null;
   const cols = new Array(13).fill(0).map((_, i) => {
@@ -70,6 +80,7 @@ const Layers: React.FC = () => {
   });
   const mid = (
     <div style={{position: 'absolute', inset: -80}} data-layout-ignore>
+      <div style={{position: 'absolute', inset: 0, background: `radial-gradient(ellipse 1100px 1300px at 50% 42%, ${accent}22, transparent 72%)`, opacity: 0.1 + 0.26 * loud + 0.12 * wake}} />
       <div style={{position: 'absolute', inset: 0, background: `radial-gradient(ellipse 900px 1100px at 25% 12%, ${accent}1f, transparent 72%)`}} />
       <div style={{position: 'absolute', left: 0, top: 0, width: 900, height: 900, borderRadius: '50%', filter: 'blur(8px)', background: `radial-gradient(circle, ${accent}26, transparent 68%)`, transform: `translate(${map(p, 0, 1, -260, 210) + drift.x}px, ${map(p, 0, 1, -160, 240) + drift.y}px) scale(${map(p, 0, 1, 0.8, 1.25)})`}} />
       <div style={{position: 'absolute', left: 0, top: 0, width: 640, height: 640, borderRadius: '50%', filter: 'blur(8px)', background: `radial-gradient(circle, ${ACCENT_SECOND}22, transparent 70%)`, transform: `translate(${map(p, 0, 1, 420, -160)}px, ${map(p, 0, 1, 900, 420)}px) scale(${map(p, 0, 1, 1.1, 0.8)})`}} />

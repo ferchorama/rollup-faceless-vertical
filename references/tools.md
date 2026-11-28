@@ -45,13 +45,13 @@ context only, never an implied endorsement. Record every download in
 
 ## 3. Word alignment (captions and dialogue-timed emphasis)
 
-Verified today: `transcript.json` word timings drive captions and the `say` anchors in
-build_film.py.
+Verified today: the word timings in `2-voice/words.json` drive the captions and the `say`
+anchors in build_film.py; `align_vo.py` rewrites them from the audio.
 
 * ElevenLabs `/with-timestamps` (UNPROVEN here) returns character-level timings with the TTS
   audio; group them into words. v3 may drift, so prefer `eleven_multilingual_v2`.
-* GSAP SplitText (now free) on a paused timeline, for per-character or per-word reveals.
-  UNPROVEN in Remotion 0.9.94.
+* Per-character reveals are done in the template (`BeatText.tsx` `KineticWords`), frame by
+  frame. GSAP SplitText does not apply: there is no tween timeline to split against. ALT only.
 * WhisperX on GPU, or stable-ts, as a fallback or QA aligner. MFA (Montreal Forced Aligner) is
   another option. All UNPROVEN here. If a Python tool is needed, install it in a uv venv inside
   the project.
@@ -61,12 +61,13 @@ build_film.py.
 Remotion seeks the paused timeline frame by frame, so anything driven by
 `requestAnimationFrame` or by its own timers renders wrong.
 
-* Use a GSAP number tween with `snap` for counters. Our reel counters are already GSAP and
-  VERIFIED.
-* Chart.js with `animation: false`, values driven by GSAP and `chart.update('none')` each
-  frame. UNPROVEN.
+* Counters are reel strips whose offset is a function of `t` (`scenes/Counter.tsx`).
+  VERIFIED. NumberFlow and Odometer are **not** seekable and must not be used.
+* Chart.js with `animation: false`, re-drawn each frame from the props. UNPROVEN; the
+  template draws its charts as SVG instead, which is already seekable.
 * lightweight-charts for candles (Apache-2.0; keep the TradingView attribution). UNPROVEN.
-* NumberFlow and Odometer are **not** seekable. Do not use them.
+* Any animation library with its own clock (GSAP timelines, NumberFlow, Odometer, anime.js
+  by default) is **not** seekable. Do not use them; a frame must be computable from `t`.
 
 ## 5. QC (see qc.md)
 
@@ -123,8 +124,8 @@ Related Remotion and craft skills, when they are available on the machine:
 | accesslint-scan | accessibility and contrast scans |
 | logo-image-design | logo work. Note: we never create or fake brand logos |
 
-Also: github.com/greensock/gsap-skills (GSAP usage patterns, SplitText, timelines). Not
-installed locally.
+Also: remotion.dev/docs for `useCurrentFrame`, `interpolate`, `Sequence` and `staticFile`.
+This template is Remotion-only; no tween library is installed and none is needed.
 
 ## Forced alignment (in use since 2026-11-25)
 
