@@ -2,7 +2,7 @@
 """
 qc.py — the QC workflow, as gates you run instead of opinions you hold.
 
-Four stages, cheapest first. Each one catches a class of defect the next cannot, and
+The stages, cheapest first. Each one catches a class of defect the next cannot, and
 each one is a number, not a feeling.
 
   static    the project files: timings, counters, captions, spec integrity
@@ -946,10 +946,160 @@ def measure_energy(video: Path, w=108, h=192, fps=10):
 
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# screen hygiene: the rules that are cheapest to break and easiest to miss
+# ---------------------------------------------------------------------------
+# A side border, a pill, an emoji, a 20 px label: each one is a one-line edit that
+# no other gate can see, because it is legal CSS and it renders. This stage reads
+# the source and the plan files and fails them.
+#
+# Add `qc-allow-small` or `qc-allow-border-left` in a comment on the line to keep
+# a deliberate exception (a digit texture at 21 px, a ruled list marker).
+
+EMOJI = re.compile(
+    "["
+    "\U0001F300-\U0001FAFF"   # pictographs, symbols, emoticons
+    "\U00002600-\U000027BF"   # misc symbols and dingbats
+    "\U0001F000-\U0001F2FF"   # cards, mahjong, enclosed
+    "\U00002190-\U000021FF"   # arrows are NOT emoji: excluded below
+    "\U00002B00-\U00002BFF"   # stars, arrows-heavy
+    "\uFE0F\u200D\u20E3"     # variation selector, ZWJ, keycap
+    "]"
+)
+# arrows and a few typographic marks live in the symbol blocks but read as type
+EMOJI_OK = set("\u2190\u2191\u2192\u2193\u2194\u2195\u2196\u2197\u2198\u2199\u21A9\u21AA\u2022\u00B7\u2014\u2013\u00D7")
+
+RE_SIDE_BORDER = re.compile(r"borderLeft\s*:|border-left\s*:", re.I)
+RE_PILL = re.compile(r"borderRadius\s*:\s*[\"']?(?:999|1000|100|9[5-9]\d)", re.I)
+RE_FONT = re.compile(r"fontSize\s*:\s*(\d+(?:\.\d+)?)")
+
+
+def _scan_sources(roots):
+    for root in roots:
+        if not root.is_dir():
+            continue
+        for f in sorted(root.rglob("*")):
+            if f.suffix not in (".ts", ".tsx"):
+                continue
+            if "node_modules" in f.parts:
+                continue
+            yield f
+
+
+def _scan_json(project: Path):
+    for f in sorted(project.rglob("*.json")):
+        if "node_modules" in f.parts or ".tools" in f.parts:
+            continue
+        try:
+            if f.stat().st_size > 2_000_000:
+                continue
+        except OSError:
+            continue
+        yield f
+
+
+def stage_hygiene(rep: Report, project: Path):
+    S = "hygiene"
+    roots = []
+    shared = tooling.remotion_dir() / "src"
+    if shared.is_dir():
+        roots.append(shared)
+    for cand in (project / "remotion" / "src", project / "src"):
+        if cand.is_dir() and cand not in roots:
+            roots.append(cand)
+
+    if not roots:
+        rep.add(S, "source found", "WARN", "no remotion/src to scan")
+        return
+
+    side, pill, emoji_src, small, tiny = [], [], [], [], []
+    for f in _scan_sources(roots):
+        try:
+            text = f.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        try:
+            rel = f.relative_to(project)
+            shared_file = False
+        except ValueError:
+            rel = f.relative_to(shared) if f.is_relative_to(shared) else f
+            rel = Path("shared") / rel
+            shared_file = True
+        lines = text.splitlines()
+        for n, line in enumerate(lines, 1):
+            # a marker may sit on the line or in a comment just above it
+            ctx = "\n".join(lines[max(0, n - 3):n])
+            if RE_SIDE_BORDER.search(line) and "qc-allow-border-left" not in ctx:
+                side.append(f"{rel}:{n}")
+            if RE_PILL.search(line) and "qc-allow-pill" not in ctx:
+                pill.append(f"{rel}:{n}")
+            for m in RE_FONT.finditer(line):
+                v = float(m.group(1))
+                if v >= 30 or "qc-allow-small" in ctx:
+                    continue
+                (tiny if v < 24 else small).append(f"{rel}:{n} {v:g}px")
+            if "qc-allow-emoji" in line:
+                continue
+            for ch in line:
+                if ch in EMOJI_OK:
+                    continue
+                if EMOJI.match(ch):
+                    emoji_src.append(f"{rel}:{n} U+{ord(ch):04X}")
+                    break
+
+    # emoji in the plan and the script: the headline, the quote, the chip
+    emoji_json = []
+    for f in _scan_json(project):
+        try:
+            text = f.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        try:
+            rel = f.relative_to(project)
+        except ValueError:
+            rel = f
+        for n, line in enumerate(text.splitlines(), 1):
+            if "qc-allow-emoji" in line:
+                continue
+            for ch in line:
+                if ch in EMOJI_OK:
+                    continue
+                if EMOJI.match(ch):
+                    emoji_json.append(f"{rel}:{n} U+{ord(ch):04X}")
+                    break
+
+    def split(hits):
+        """A hit in the shared renderer is library debt; a hit in this project's own
+        source is a defect in the film being delivered. Only the second one blocks."""
+        shared = [h for h in hits if str(h).startswith("shared")]
+        own = [h for h in hits if not str(h).startswith("shared")]
+        return own, shared
+
+    def gate(name, hits, sev, hint):
+        own, shared = split(hits)
+        if own:
+            shown = ", ".join(str(h) for h in own[:6]) + (f" (+{len(own) - 6})" if len(own) > 6 else "")
+            rep.add(S, name, sev, f"{len(own)}x {hint}: {shown}")
+        if shared:
+            shown = ", ".join(str(h) for h in shared[:6]) + (f" (+{len(shared) - 6})" if len(shared) > 6 else "")
+            rep.add(S, name + " (shared)", "WARN", f"{len(shared)}x in the skill renderer: {shown}")
+        if not own and not shared:
+            rep.add(S, name, "PASS", "none")
+        elif not own:
+            rep.add(S, name, "PASS", "no hit in this project's own source")
+
+    gate("no side border", side, "FAIL", "borderLeft/border-left; outline the whole box instead")
+    gate("no pill", pill, "FAIL", "borderRadius 95+; use a rectangle or a bar")
+    gate("emoji in source", emoji_src, "FAIL", "draw a line icon instead")
+    gate("emoji in plan", emoji_json, "FAIL", "strip it from the script, the quote and the chip")
+    gate("type floor 24", tiny, "FAIL", "type below 24 px at 1080 is ~9 px on a phone")
+    gate("type floor 30", small, "WARN", "24-29 px is under the mobile floor of 30")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="qc.py", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["all", "static", "emphasis", "timing", "build", "overlap", "edge", "align", "logos", "frames", "delivery"])
+    ap.add_argument("stage", choices=["all", "static", "emphasis", "timing", "build", "overlap", "edge", "align", "logos", "hygiene", "frames", "delivery"])
     ap.add_argument("--project", required=True)
     ap.add_argument("--video", default=None)
     ap.add_argument("--report", default=None)
@@ -974,6 +1124,8 @@ def main(argv=None) -> int:
         stage_build(rep, project, not args.no_cache)
     if args.stage in ("all", "static", "emphasis"):
         stage_emphasis(rep, project)
+    if args.stage in ("all", "static", "hygiene"):
+        stage_hygiene(rep, project)
     if args.stage in ("all", "static"):
         first_last_distinct(rep, project, None, "static")
     if args.stage in ("all", "static", "timing"):

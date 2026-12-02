@@ -1,6 +1,6 @@
 # QC — the workflow
 
-Five stages, cheapest first. Each is a command, not a judgement, and each catches a
+The stages, cheapest first. Each is a command, not a judgement, and each catches a
 class of defect the next one cannot. A defect caught in stage 1 costs a fifth of a
 second; the same defect caught after the delivery render costs two minutes and a
 re-render.
@@ -59,6 +59,17 @@ pipeline before anything is rendered.
 | no key used >2x | one effect repeats, so the viewer hears the pattern |
 | theme known | the spec names a theme that does not exist |
 | no photographic subjects | a face or photo crept into a faceless film |
+| hygiene: no side border | a thick `border-left` on a row, a card or a chip |
+| hygiene: no pill | a capsule radius on a tag or a button |
+| hygiene: no emoji | an emoji in the source or in the plan JSON instead of a drawn icon |
+| hygiene: type floor | type under 24 px at 1080 (24-29 is a WARN) |
+
+The hygiene rows read the TSX and the plan JSON, so they catch what the frame checks
+cannot: a rule can be obeyed by every screenshot and broken by the next scene. A hit in the
+project's own source is a FAIL; the same hit inside the skill's shared renderer is a WARN,
+because that is library debt rather than a defect in the film being delivered. An exception
+is declared in a comment on the line (or the two above it): `qc-allow-border-left`,
+`qc-allow-pill`, `qc-allow-small`, `qc-allow-emoji`.
 
 The counter gate is the one that has already caught real errors: a spec that asked
 the count to reach `25` while the beat promised `-25%`, and a second where the
