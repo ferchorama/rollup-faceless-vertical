@@ -246,7 +246,7 @@ def cmd_resolve(args) -> int:
             print(f"MISSING {key}", file=sys.stderr)
             bad += 1
             continue
-        p = ROOT / e["file"]
+        p = ROOT / e["file"].replace("\\", "/")
         if not p.exists():
             print(f"MISSING {key} (manifest points at {e['file']})", file=sys.stderr)
             bad += 1
@@ -280,7 +280,7 @@ def cmd_verify(args) -> int:
     bad = 0
     for key in sorted(data["sounds"]):
         e = data["sounds"][key]
-        p = ROOT / e["file"]
+        p = ROOT / e["file"].replace("\\", "/")
         if not p.exists():
             print(f"FAIL {key}: missing {e['file']}")
             bad += 1

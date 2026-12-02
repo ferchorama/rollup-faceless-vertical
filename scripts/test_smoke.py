@@ -68,6 +68,12 @@ r = subprocess.run([sys.executable, str(SCRIPTS / "sfx.py"), "resolve", "nonexis
                    cwd=str(SKILL), capture_output=True, text=True)
 ok("sfx resolve missing fails loudly", r.returncode == 1, f"exit={r.returncode}")
 
+# every SFX manifest path resolves once backslashes are normalized (manifests written on Windows)
+_sfx_man = json.loads((SKILL / "assets" / "sfx" / "manifest.json").read_text(encoding="utf-8"))
+_sfx_bad = [k for k, e in _sfx_man["sounds"].items()
+            if not (SKILL / e["file"].replace("\\", "/")).is_file()]
+ok("sfx manifest paths resolve", not _sfx_bad, ", ".join(_sfx_bad[:5]))
+
 # --- organize.py: new / migrate / check, on throwaway projects ----------------------
 import tempfile
 
