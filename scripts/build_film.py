@@ -524,6 +524,16 @@ def build_scene(scene: dict, beat: dict, spec: dict, stage: Stage) -> dict:
     if t == "closer":
         lp, _ = stage.put(scene.get("brand_logo", BRAND_LOGO), ("assets/brand",))
         out["brand_logo"] = lp or stage.skill_asset("brand/the_rollup_logo_white_dropshadow.png")
+    # person-quote: the cut-out portrait is staged when present. Absent, the card still
+    # renders (kicker + attribution + quote + pill) and the beat is reported without a face.
+    if scene.get("portrait"):
+        pp, _ = stage.put(scene["portrait"], ("assets/portraits",))
+        if pp:
+            out["portrait"] = pp
+    if scene.get("mark"):
+        mp, _ = stage.put(scene["mark"], ("assets/logos",))
+        if mp:
+            out["mark"] = mp
     return out
 
 
