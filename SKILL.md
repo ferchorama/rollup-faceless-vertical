@@ -18,8 +18,19 @@ run it.
 - Motion skills (short-form craft, data animation): https://github.com/iart-ai/motion-skills
 - Marketing skills (hooks, AI tells, pacing): https://github.com/coreyhaines31/marketingskills
 
-Those two repositories are optional craft references, not runtime dependencies.
-Do not ask the user to install them. The pipeline runs from this folder after setup.
+**Both libraries are required, not optional.** Every film is checked against them:
+
+- **`github.com/coreyhaines31/marketingskills`** before the script is locked: `copywriting`
+  for the hook and the no-AI-tells rules, `copy-editing` when tightening an existing draft,
+  `social` for the first line, `video` for pacing.
+- **`github.com/iart-ai/motion-skills`** whenever a beat animates data or type. Read
+  `data-animation-skills/skills/chart-animation` for line/area reveals, bar races, count-up
+  tickers and batch charts; `animated-infographic` for stat cascades, icons and connectors;
+  `tiktok-video-skills` for vertical pacing and safe areas. A data beat that was not checked
+  against them is not finished.
+
+Read them on the web: do not ask the user to install anything, and they are never runtime
+dependencies. Where a library and this skill disagree, this skill wins.
 
 ## The one law
 
@@ -41,11 +52,16 @@ number without a line on screen saying where it came from.
 
 | When | Read |
 |---|---|
+| **Layout, cut-out and frame-checking lessons that have bitten** | the four sections below |
+| **Before you draw a single element: borders, pills, emoji, dimming, type size** | this file, "Screen hygiene" |
+| **Any chart or bar: the two arithmetic traps that clip it** | this file, "Charts, and the arithmetic that clips them" |
+| **A second host, or a new voiceover take** | this file, "Two hosts, and a new take" |
 | Always, first | this file |
 | **Choosing the shape of the film, and proving it is not the last one** | `references/formats.md` |
 | Why a viewer stays, and what loses them | `references/engagement.md` |
 | Choosing and sourcing the story | `references/research.md` |
 | Writing the script and the hook | `references/script.md` |
+| **Checking the script against the marketing copy rules before it locks** | `references/script.md`, and the marketingskills library below |
 | The look, the grid, the type scale | `references/look.md` |
 | **Quoting a person: the one format, and when it is mandatory** | `references/quoting.md` |
 | **Filling the frame, and the mistakes that cost a day** | `references/density.md` |
@@ -58,6 +74,74 @@ number without a line on screen saying where it came from.
 | Before you report a file | `references/qc.md` |
 | Where the time goes, and what to run first | `references/performance.md` |
 
+
+## The script is checked against marketingskills before it is locked
+
+Every script is run past **https://github.com/coreyhaines31/marketingskills** before the voice
+is cut, and the result is written into the delivery report. Read
+`skills/copywriting/SKILL.md` for the rules that apply to a short, and `skills/copy-editing`
+when tightening an existing draft; `skills/social` and `skills/video` are useful for the first
+line and the pacing. What to check, at minimum:
+
+- **No AI tells**: contrast reveals ("it's not X, it's Y"), negation lists ("no X, no Y"),
+  trailing pile-ons after a finished claim, self-answered questions ("The result? 3x faster"),
+  stock openers ("here's the thing", "in today's world").
+- **Ration the punch**: one or two lines get to land; the rest are plain and specific.
+- **Claims must be supportable.** A qualifier that the evidence requires is not a tell and is
+  not removed to sound confident: if no lab has confirmed a break, the script says so.
+- **Could a competitor say this sentence?** If yes it is not saying anything; rewrite from the
+  facts or cut it.
+
+Record in the report which lines changed and why, or that the script already passed. This is a
+craft reference, like the motion-skills link: do not ask the user to install anything, and never
+invent a statistic to satisfy a rule.
+
+
+## Layout arithmetic that has bitten
+
+Each of these shipped as a visible defect. They are arithmetic, not taste:
+
+- **A numeral must be clamped to its column.** A "big date" at a fixed font size overflows into
+  whatever sits beside it (`HAWK`, `NOW`, `CIRG`, `TODAY` all did). Size it as
+  `min(cap, column_width / (0.62 * characters))`, and never let a long label inherit the size of
+  a two-digit number.
+- **Columns start inside the frame.** A timeline whose label box is 90 px wider than its marker
+  pushes the first column off the left edge; lay out `x = firstX + i * pitch` with `firstX`
+  chosen so `firstX - labelHalfWidth >= 60`.
+- **A card and a portrait never share a column.** When a beat has both, the card takes the left
+  column and the figure takes the right; hiding the week strip in that layout is cheaper than
+  finding space for it.
+- **A portrait sits inside the visual panel, upper right** — not bleeding off the bottom edge and
+  not parked in the middle. Its bottom must stay above the caption band.
+- **A background photo needs the plate to be transparent.** An opaque ground drawn after the
+  photo hides it completely; this looked like "the photo is not loading" for an hour.
+
+## Assets: the cut-out order, and real logos
+
+- The person cut-out is produced in this order and no other: **resize to final pixel height ->
+  segment -> draw the keyline in final pixels -> desaturate last**. Resizing after drawing the
+  line softens it; desaturating before compositing leaves colour on the antialiased edge; a
+  bbox crop after masking makes every portrait land at a different scale.
+- A cut-out with a hard cut edge needs its base dissolved (a bottom mask) or the edge reads as a
+  pasted rectangle.
+- Portraits animate in — fly from their edge, unrotate, settle, then drift. A figure that appears
+  fully placed reads as a sticker.
+- **Brand marks must be real files.** If the library has no mark for an organisation the voice
+  names, render the name in type and say so in the report. Never invent a logo, and never show a
+  brand the sentence does not name.
+
+## Check the frame before you render
+
+`qc.py` knows the old card geometry, not these zones, so it will pass a frame with a collision in
+it. Before a full render, take a still at the midpoint of **every** shot and look at all of them.
+A shot that was only checked at its first frame is not checked: elements land on springs, and the
+collision appears 0.4 s later.
+
+## Palette: one accent per act
+
+Keep a fixed accent set and assign one accent per act — headline, card border, chapter rule,
+rail and progress bar all follow it. A single accent for the whole film is the reason a cut reads
+as one long graphic rather than five movements.
 
 ## Setup (run this first)
 
@@ -221,9 +305,9 @@ it is naming the edge. Both are correct and neither is a place to type text.
   (`top ~1116, height ~124` without one).
 - Beat text starts at `top 300`: Barlow's line box rises about 6 px above its `top`, so
   `top 292` measures 286 and trips the Shorts top edge.
-- An always-on disclaimer (`spec.disclaimer`) sits at `top 1216`, 28 px Barlow Condensed,
-  30 px line, one line, under the caption band and above the 1248 floor. 28 px is the
-  phone type floor; the condensed face is what keeps a 60-character line inside 660 px.
+- An always-on disclaimer is **not used**. There is no disclaimer line: the outro and the
+  brand bug are the sign-off. A spec that carries `disclaimer` is ignored and the caption
+  band reverts to the no-disclaimer geometry (`top 1116, height 124`).
 
 A hook box may sit at y 292; a chart may run to y 1040; a source line at y 1032; the
 caption band below that. Use `data-layout-allow-safe-zone` only when a deliberate
@@ -233,6 +317,84 @@ full-bleed graphic is meant to sit under the chrome, and say why in the report.
 goes at `y > 1268` (under the caption rail) or `y < 288`; the brand bug occupies
 `top 214`, so a strip at `y 232` collides with it. Bands cross the frame; they never
 cross the words.
+
+## The look is the rule (the Remotion prompt style)
+
+This is the house system, derived from the production prompts. It is not a per-film option.
+
+**The frame, top to bottom (1080x1920):**
+
+| zone | y | contents |
+|---|---|---|
+| headline | 250-520 | the claim, Barlow 800, ALL CAPS, 78-110 px, max two lines |
+| main visual | 540-1300 | a chart, a diagram or a figure. Never a full-bleed photo as the subject |
+| captions | 1330-1520 | karaoke, see below |
+| type column | x 60-1020 | everything readable lives inside this |
+
+- Ground `#0B0B0F`, a faint static 120 px grid at ~4% white, and a vignette. No motion in the plate.
+- Ink `#FFFFFF`, secondary `#A1A1AA`, accent `#FFED00`, confirm `#22C55E`, deny `#EF4444`.
+- Cards: radius 28 px, `#16161D`, 2 px border in the accent, soft shadow. Cards pop on a spring.
+- Charts are drawn as SVG: axes, gridlines, a path that reveals with `strokeDashoffset`, dots that
+  spring on, labels on their marks. A number on screen comes from data, never from decoration.
+
+**The background is a slow-moving photograph.** Every beat carries a real, topic-matched photo,
+tinted near-black, with exactly one slow move: a 1.00 -> 1.08 push across the beat. It is a
+background, not an event.
+
+Forbidden, and each has shipped as a defect at least once:
+
+- **no pulsating background** — no rings, breathing glow, throbbing grid or opacity loop;
+- **no diagonal light-streak / light-leak sweep** across the frame;
+- no gradient mesh, no colour wash behind the type.
+
+**Captions are karaoke, and these are the mechanics.** Word-timed from the forced alignment,
+2-4 words per page, ALL CAPS Barlow 800 at 72 px in the 1330-1520 band. Inactive words are white
+with a 6 px black outline; **the word being spoken is a yellow box with black text**, sitting
+slightly proud of the line. The caption never moves to a new page mid-word and never covers the
+main visual's axis.
+
+**A named person is a cut-out.** When the voice names someone, that beat carries their portrait:
+monochrome, separated from its background, with a baked 8 px white keyline, bottom-anchored
+inside the safe zone (right edge at or inside x 1020, bottom at or above y 1300) so the caption
+band and the platform chrome stay clear. Source the real photograph, never a stock face, and
+record its licence in the project.
+
+**Cut the beats into shots, and take the shot list from the transcript.** A beat is not one held
+frame. Build the shots by splitting the voice into its actual sentences (terminal punctuation in
+`words.json`), one shot per sentence, splitting any sentence longer than about 6 s at a clause
+boundary. A 19-shot cut over 64 s is normal; a 5-shot cut is the defect. Because the durations
+come from the voice, they cannot be forced into a neat curve — do not invent a decaying schedule
+and then squeeze the audio to fit it. Sequential shot times are **clamped** so a shot can never
+start before the previous one ends.
+
+**What the frame says is what the voice says.** Every headline, card and label is lifted from the
+sentence being spoken in that window, not written separately:
+- a headline uses words from that sentence (`"Nature reported rumors"` -> `NATURE REPORTED /
+  RUMORS`);
+- a number on screen is a number the voice says at that moment;
+- a card never carries a claim from a later or earlier sentence;
+- a shot whose sentence has no number gets no number.
+
+When a film is cut in the prompt style, this shot-list rule sets the pacing and the older
+fixed-section rhythm does not apply. The sections and roles still describe the STORY; the
+shots describe the EDIT.
+Write the shot table with a script that reads `words.json`, so this is true by construction and
+re-derives itself whenever the voice changes. Hand-written shot tables drift within one edit.
+
+**Every element earns its place with an entrance, and nothing floats.** A portrait flies in from
+its edge, unrotates and settles on a spring, then keeps a slow drift; a card pops on its word;
+a chart path draws; a number springs up. Anchoring matters as much as motion: a figure is
+pinned to a frame edge or to a shared baseline with the card beside it, never parked in the
+middle of the composition with air on every side.
+
+**Removed on purpose: no disclaimer line, and no sources or references on screen.** No source
+line, no domain, no "Data: …" chip, no footnote, no handle used as a citation. Provenance lives
+in the project's `SOURCES.md` and in the delivery report, never in the frame.
+
+**No appended subscribe clip.** The film ends on its own closer — the last beat already carries
+the follow/subscribe ask. Never cut an existing vertical subscribe video onto the end, and never
+letterbox a landscape one into the frame: bars top and bottom are the fastest way to make a
+finished short look like a trailer for something else. `ending: none` is the shipping default.
 
 ## Three axes, and what each one decides
 
@@ -290,7 +452,7 @@ bug is on for the whole VO and off for the outro.
 
 ## House rules that are not style preferences
 
-- **No faces, no photos of people.** Names appear as type. A person is a credit line.
+- **No faces, no photos of people.** Names appear as type. A person is a credit line. Two exceptions exist, and only when the brief asks for them: the host's own avatar inside the identity lockup, and a named subject's cut-out portrait, shown at the beat that names them and not before. A stock face, a look-alike or a generated face is still refused.
 - **A named brand shows its logo**, or its text label at the same box, on a
   transparent background that reads on the dark plate: the brand's own reversed file; failing that, the downloaded mark with its
   single dark ink (a black or near-black wordmark) set to white, which is the reversed
@@ -303,9 +465,10 @@ bug is on for the whole VO and off for the outro.
   outline and the word FORECAST. Client assets are not the firm's own money.
 - **Digits on screen, words in the voice.** "six and a half percent" is spoken;
   `+6.5%` is shown. `align_script.py` treats the pair as equal, not as an error.
-- **Every chart carries its source and time**, bottom-left of the chart area,
-  `Source: Yahoo Finance, Nov 25 2026 11:18am ET`.
-- **No em dashes, no hashtags, no handles on screen.**
+- **No sources or references on screen.** No source line, no domain, no "Data: …" chip, no
+  footnote. Provenance lives in the project's `SOURCES.md` and in the delivery report, never
+  in the frame: a viewer never reads a citation in a 9:16 short.
+- **No em dashes, no hashtags, no handles on screen** — with one exception: the identity lockup carries the host's handle at 34 px beside his name.
 - **No spoken call to action.** The outro is the call to action.
 - **Every logo is anchored to the data it names, at hero size.** The brand a card is
   about is a hero mark (optical size 160 px: Tesla 160x160, CME 408x63) that leads its
@@ -332,6 +495,79 @@ bug is on for the whole VO and off for the outro.
   preference: a hand-made logo is a false claim about someone else's trademark, and it
   is the defect this skill refuses to produce.
 - **Sound effects only where something happens on screen**, and only real recordings.
+
+## Screen hygiene: no borders, no pills, no emoji, no dimming
+
+- **No side borders.** An element is outlined all round in its own colour, or it has no
+  border at all. A thick left rule — on checklist rows, quote cards, source chips, column
+  lists — is the tell of a generated layout. `border-left` is banned; the same colour goes
+  round the whole box.
+- **No pills.** A rounded capsule wrapped around a phrase is the second tell, and five of
+  them stacked is a menu, not a graphic. Credits are rectangular tags with a colour rule,
+  facts are ruled lines with a square marker, labels are small bars, buttons are boxes.
+- **No dimming for emphasis.** Marking the active item by fading its siblings to 55% makes a
+  third of the frame unreadable at phone size, and a reviewer reads it as a rendering fault.
+  Mark the active item with its outline, its accent and a 1.5% scale; leave the rest at full
+  strength.
+- **No emoji.** Not in a headline, not in a button, not inside a quoted post. An emoji is a
+  different glyph on every device and reads as a placeholder. Draw a line icon instead: one
+  stroke weight on a 24x24 grid, recoloured per scene, in one file (`src/components/Icons.tsx`).
+  A quoted post that is nothing but emoji is a post worth dropping.
+- **One idea per beat.** Two elements that both need reading is one too many. A scene carrying
+  a subject, a number and a comparison is three beats, not one panel: the subject dissolves as
+  the number lands, and the number gives way to the claim.
+- **The mobile floor.** The film is watched at ~400 px wide, so nothing on screen is below
+  **30 px at 1080** (about 11 px on a phone). Body 32-42, claims 66-76, hero numbers 250,
+  karaoke 64-78. A size that reads correctly in a desktop preview is one third too small.
+
+`qc.py hygiene` enforces this section: it reads the TSX and the plan JSON and fails a side
+border, a pill, an emoji, or type under 24 px. A hit in the project's own source is a **FAIL**;
+the same hit inside the skill's shared renderer is a **WARN**, because that is library debt and
+not a defect in the film being delivered. Keep a deliberate exception by writing
+`qc-allow-border-left`, `qc-allow-pill`, `qc-allow-small` or `qc-allow-emoji` in a comment on
+that line or the two above it — a digit texture at 21 px, a note's credit line, a verbatim post
+that really is emoji. Every marker is a sentence explaining why.
+
+## Charts, and the arithmetic that clips them
+
+- **A graphic fills its zone.** A chart authored against a small panel leaves two thirds of the
+  frame empty once it runs at full width: bars 76 px tall, axis years 66, values 54, the
+  caption that qualifies them at the foot of the zone.
+- **A value label goes inside a wide bar and outside a narrow one.** A label placed at
+  `left = barX + barWidth` runs off the frame the moment the bar is long — that is how
+  `20,000,000` shipped as `20,00`. If the bar covers more than ~40% of the zone, right-align
+  the value inside its end in the contrasting ink; otherwise set it outside the bar.
+- **A container's height must equal its slot.** A component that draws into a 760 px slot but
+  declares `height: 760` while sitting at `y: 40` loses its last 40 px to the clip, and takes
+  the bottom line of the graphic with it. Anchor a bottom row with `bottom`, not `top`, and
+  check the row against the slot, not against the component.
+- **A label never shares a row with a chip.** The scene tag (`THEORY`, `SPECULATION`) belongs
+  in the chapter kicker at the top of the frame, not floating beside the credit chip, where it
+  either overlaps it or sits misaligned.
+
+## Two hosts, and a new take
+
+- **One switch, not a fork.** Word timings, caption pages, scene cuts, the identity lockup and
+  the voiceover file are all talent state: `src/data/variant.ts` names the talent,
+  `src/data/talent.ts` carries name / handle / avatar / voiceover, and `src/data/timing.ts`
+  re-exports the active take's table so no component knows which one it is drawing. Copying the
+  project per host guarantees the two drift apart.
+- **A new take re-times the film; it is never stretched onto the old clock.** Re-derive the word
+  timings from the file (`faster-whisper small.en`, `word_timestamps=True`), place each scene
+  boundary on the first word of its VO line, and anchor every beat to a spoken word. Two reads
+  of one script differ by seconds and by where the stress falls; the difference is visible in
+  the first two bars of the waveform, so it must be visible in the cuts.
+- **Loudness is measured per take, never hard-coded.** Two ElevenLabs takes of one script
+  measured -18.6 and -25.2 LUFS: the fixed `volume=3.2dB` that is right for the first is 7 dB
+  quiet for the second. Measure with `loudnorm=print_format=json`, apply the difference, and
+  hold the peak with `alimiter=limit=0.84` (-1.5 dBTP).
+- **Write ffmpeg numbers with an invariant culture.** On an es-CO Windows, PowerShell's
+  `'{0:0.0}dB' -f 3.6` yields `3,6dB`, and ffmpeg rejects the whole filter chain. Format with
+  `[System.Globalization.CultureInfo]::InvariantCulture`.
+- **Build both cuts from one command.** `make.ps1 -Who andy|robbie|both` flips the switch,
+  type-checks, renders, measures the render, encodes to the delivery spec and verifies the
+  result; `-EncodeOnly` re-runs just the loudness pass. A design fix therefore reaches both
+  films on the next run, which is the point.
 
 ## Assets that persist across jobs
 
@@ -481,7 +717,7 @@ user to install Node, Python, ffmpeg, or a browser — run setup instead.
   "what's next" card that differs from the hook (SSIM <= 0.60). One ending, never both;
   `qc.py frames` checks whichever the spec declares.
 * **Closing step card** may use `"size": "big"` (108 px values, 32 px labels,
-  226 px pitch) with a one-line source so it fills the safe zone.
+  226 px pitch) so it fills the safe zone, with no source line under it.
 * **Chart markers are circles.** A chart SVG's viewBox is its real pixel size with
   a preserved aspect ratio; never stretch an SVG that carries point markers
   (`preserveAspectRatio="none"` turns dots into ovals). `qc.py overlap` FAILS any
@@ -494,7 +730,7 @@ user to install Node, Python, ffmpeg, or a browser — run setup instead.
   around their dot centre so the dot stays on the rail.
 * **Nothing clips at the frame edges.** The bounding box of every content element
   (text, logos, chips, and chart points, lines, markers and point labels) stays
-  inside the frame and the safe zone (y 288-1248; x 120-888 above y 840,
+  inside the frame and the safe zone (y 250-1570; x 60-1020, captions 1330-1520),
   x 120-780 below), with padding. Gate: `qc.py edge` (also part of `overlap` and
   `all`). The hook chart is 600 px wide at x 150-750, centred in the lower safe
   band, with its end points 40 px inside the plot.

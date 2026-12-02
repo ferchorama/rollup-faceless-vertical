@@ -45,6 +45,52 @@
    "mean_shot": 13.72,
    "sections": 5,
    "project": "."
+  },
+  {
+   "date": "2026-11-30",
+   "id": "2026-11-30-ai-crypto",
+   "format": "anatomy",
+   "theme": "broadcast",
+   "scene_types": [
+    "hook",
+    "quote",
+    "quote",
+    "bars",
+    "closer"
+   ],
+   "treatments": [
+    "chart-led",
+    "chart-led",
+    "chart-led",
+    "chart-led",
+    "type-led"
+   ],
+   "variants": [
+    "hook:rows",
+    "quote:rows",
+    "quote:rows",
+    "bars:rows",
+    "closer:rows"
+   ],
+   "grounds": [
+    "black",
+    "black",
+    "black",
+    "black",
+    "black"
+   ],
+   "backgrounds": [
+    "secured-laptop",
+    "bank-of-england",
+    "datacenter",
+    "enigma",
+    "code-monitor"
+   ],
+   "music": false,
+   "transitions": {},
+   "mean_shot": 14.43,
+   "sections": 5,
+   "project": "."
   }
  ]
 }
