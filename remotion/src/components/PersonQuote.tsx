@@ -1,54 +1,49 @@
 import React from 'react';
 import {Img, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {map, pop as springPop} from '../lib/anim';
-import {FONT_HEAD, FONT_UI, INK, YELLOW} from '../lib/palette';
+import {FONT_HEAD, FONT_UI, INK, MUTED, YELLOW} from '../lib/palette';
 
-// This component was authored against an older animation API (`ease`, `lin`, `pop(frame,
-// start, {damping, stiffness})`, plus a `FONT`/`C` token object that this template does not
-// have). The shims below map those names onto what `lib/anim.ts` and `lib/palette.ts`
-// actually export, so the JSX below is unchanged. `mass` is fixed at 0.8 by `anim.pop`.
-const ease = (f: number, a: number, b: number, c: number, d: number) => map(f, a, b, c, d);
-const lin = (f: number, a: number, b: number) => map(f, a, b, 0, 1);
-// no serif face is bundled: Barlow carries both roles here
-const FONT = {head: FONT_HEAD, body: FONT_UI, serif: FONT_HEAD};
-const C = {white: INK, yellow: YELLOW};
+/**
+ * Person-quote card for this film.
+ *
+ * Composition (1080x1920), built to leave no dead band:
+ *   296  accent rule -> kicker
+ *   344  NAME (48 px)  /  400  ROLE (26 px)
+ *   466  the quote (104-116 px, 2-3 lines, key phrase in accent)
+ *   ~900 stat block (label over a 58 px value)
+ *   1240 portrait band, full width, bleeding off the bottom edge
+ *
+ * Motion inside the beat (the voice is the clock, but the frame must never sit still):
+ *   - the rule wipes, the name lifts, the role fades;
+ *   - every quote word springs up on its own word;
+ *   - the accent phrase gets a hi-vis block that sweeps in *after* its words land;
+ *   - the portrait does a slow 1.00 -> 1.05 push over the beat;
+ *   - the stat block rises last.
+ */
+const L = 126;
+const TYPE_W = 828;
+const KICKER_TOP = 296;
+const NAME_TOP = 344;
+const ROLE_TOP = 400;
+const QUOTE_TOP = 466;
+const STAT_TOP = 902;
 
-export type QuoteLine = {
-	/** Line text as it will be drawn (keep the typographic quotes in the strings). */
-	text: string;
-	/** Exact substring of `text` that gets the solid accent block in black type. */
-	accent?: string;
-};
+export type QuoteLine = {text: string; accent?: string};
 
 export type PersonQuoteProps = {
-	/** Small accent line at the top, e.g. `DEC 9: HIKE, NOT CUT`. */
 	kicker: string;
-	/** `NAME · ROLE, ON TOPIC`, drawn under the kicker. */
 	attribution: string;
-	/** 2–3 serif lines; the accent phrase sweeps to black-on-yellow as it lands. */
 	lines: QuoteLine[];
-	/** Accent stat pill under the quote. */
 	pill: string;
-	/** Portrait photo (arch-cropped, white keyline) OR a logo mark in the same slot. */
 	portrait?: string;
 	mark?: string;
-	/** Dark logo SVGs need inverting to read on the dark plate; white ones do not. */
 	markInvert?: boolean;
-	/** Custom watermark (e.g. a handle wordmark) when no asset exists for the person. */
 	markNode?: React.ReactNode;
-	/** Serif size (default 100). */
 	size?: number;
+	portraitH?: number;
 	from?: number;
 };
 
-const L = 90;
-const W = 900;
-
-/**
- * The user's person-quote format: kicker, attribution, big serif quote with a sweeping accent
- * block, stat pill, and a bottom-anchored black-and-white portrait in an arch frame with a white
- * keyline. Everything is frame-driven; the card assembles itself (no fades to black).
- */
 export const PersonQuote: React.FC<PersonQuoteProps> = ({
 	kicker,
 	attribution,
@@ -58,152 +53,104 @@ export const PersonQuote: React.FC<PersonQuoteProps> = ({
 	mark,
 	markInvert = true,
 	markNode,
-	size = 100,
+	size = 104,
+	portraitH = 720,
 	from = 0,
 }) => {
 	const frame = useCurrentFrame();
-	const f = frame - from;
-
-	// `anim.pop` takes positional spring config and needs fps; the call sites below pass a
-	// config object, so this local keeps them unchanged.
 	const {fps} = useVideoConfig();
-	const pop = (fr: number, start: number, cfg: {damping?: number; stiffness?: number; mass?: number}) =>
+	const f = Math.max(0, frame - from);
+	const pop = (fr: number, start: number, cfg: {damping?: number; stiffness?: number}) =>
 		springPop(fr, fps, start, cfg.damping ?? 12, cfg.stiffness ?? 170);
 
-	const kickerWipe = ease(frame, from, from + 9, 0, 1);
-	const attrIn = lin(frame, from + 8, from + 20);
-	const pillIn = pop(frame, from + 34, {damping: 9, stiffness: 200, mass: 0.5});
-	const rise = pop(frame, from, {damping: 16, stiffness: 90, mass: 1.1});
+	const [name, ...rest] = attribution.split('·');
+	const role = rest.join('·').trim();
 
-	// word timing: continuous across lines so the rise reads as one sentence
-	const wordStart = 14;
+	const ruleIn = map(f, 0, 10, 0, 1);
+	const nameIn = map(f, 5, 17, 0, 1);
+	const roleIn = map(f, 9, 21, 0, 1);
+	const statIn = pop(f, 30, {damping: 10, stiffness: 190});
+	const rise = pop(f, 0, {damping: 18, stiffness: 95});
+	// slow push across the whole beat so the portrait is never a still
+	const push = 1 + 0.05 * Math.min(1, f / (fps * 11));
+
+	const wordStart = 8;
 	const stagger = 2.0;
-	let wordIndex = 0;
+	let cursor = 0;
+	const lineStarts: number[] = [];
+	for (const l of lines) {
+		lineStarts.push(cursor);
+		cursor += l.text.split(' ').length;
+	}
 
 	return (
 		<div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 1920}}>
+			{/* legibility plate: strong behind the type, gone by the portrait band */}
+			<div
+				style={{
+					position: 'absolute', left: 0, right: 0, top: 210, height: 1010,
+					background:
+						'linear-gradient(to bottom, rgba(11,11,15,0.95) 0%, rgba(11,11,15,0.86) 55%, rgba(11,11,15,0.45) 82%, rgba(11,11,15,0) 100%)',
+					pointerEvents: 'none',
+				}}
+			/>
+
+			{/* portrait band: full width, bleeds off the bottom, slow push */}
 			{portrait ? (
-				/* a soft shadow pool so the cut-out sits inside the scene instead of on top of it */
 				<div
 					style={{
-						position: 'absolute',
-						left: 540,
-						bottom: -40,
-						width: 1040,
-						height: 760,
-						transform: 'translateX(-50%)',
-						opacity: Math.min(1, rise * 1.6) * 0.85,
-						background:
-							'radial-gradient(ellipse 46% 52% at 50% 62%, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.42) 45%, rgba(0,0,0,0) 78%)',
-						pointerEvents: 'none',
-					}}
-				/>
-			) : null}
-			{portrait ? (
-				/* sticker cut-out: no frame, no arch — the silhouette carries its own baked white
-				   keyline and is cropped by the bottom edge, as in the reference */
-				<div
-					style={{
-						position: 'absolute',
-						left: 540,
-						bottom: -48,
-						height: 900,
-						transform: `translate(-50%, ${(1 - rise) * 320}px)`,
+						position: 'absolute', left: 540, bottom: -46, height: portraitH,
+						transform: `translate(-50%, ${(1 - rise) * 300}px) scale(${rise < 0.999 ? 1 : push})`,
+						transformOrigin: '50% 100%',
 						opacity: Math.min(1, rise * 2.2),
-						filter: 'drop-shadow(0 16px 44px rgba(0,0,0,0.6))',
+						filter: 'drop-shadow(0 20px 46px rgba(0,0,0,0.72))',
 					}}
 				>
-					<Img
-						src={staticFile(portrait)}
-						style={{height: 900, width: 'auto', display: 'block'}}
-					/>
+					<Img src={staticFile(portrait)} style={{height: portraitH, width: 'auto', display: 'block'}} />
 				</div>
 			) : mark || markNode ? (
-				/* no face available: the mark / wordmark is a large feathered watermark in the
-				   portrait zone, never a fake photo frame */
 				<div
 					style={{
-						position: 'absolute',
-						left: 0,
-						top: 960,
-						width: 1080,
-						height: 760,
-						display: 'flex',
-						alignItems: 'center',
-						justifyContent: 'center',
+						position: 'absolute', left: 0, bottom: -20, width: 1080, height: 620,
+						display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
 						opacity: Math.min(1, rise * 2) * 0.9,
-						transform: `translateY(${(1 - rise) * 120}px)`,
-						WebkitMaskImage:
-							'radial-gradient(ellipse 62% 58% at 50% 50%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 48%, rgba(0,0,0,0) 82%)',
-						maskImage:
-							'radial-gradient(ellipse 62% 58% at 50% 50%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 48%, rgba(0,0,0,0) 82%)',
 					}}
 				>
-					{markNode ? (
-						markNode
-					) : mark ? (
-						<Img
-							src={staticFile(mark)}
-							style={{
-								width: 760,
-								height: 'auto',
-								filter: markInvert
-									? 'invert(1) brightness(1.9)'
-									: 'grayscale(1) brightness(2.3) contrast(0.95)',
-								opacity: 0.22,
-							}}
-						/>
+					{markNode ? markNode : mark ? (
+						<Img src={staticFile(mark)} style={{width: 520, height: 'auto', filter: markInvert ? 'invert(1) brightness(1.9)' : 'grayscale(1) brightness(2.3)', opacity: 0.28}} />
 					) : null}
 				</div>
 			) : null}
 
-			{/* kicker */}
+			{/* rule + kicker */}
+			<div style={{position: 'absolute', left: L, top: KICKER_TOP - 30, width: 150 * ruleIn, height: 5, background: YELLOW}} />
 			<div
 				style={{
-					position: 'absolute',
-					left: L,
-					top: 300,
-					width: W,
-					fontFamily: FONT.head,
-					fontWeight: 800,
-					fontSize: 40,
-					letterSpacing: '0.16em',
-					textTransform: 'uppercase',
-					color: C.yellow,
-					whiteSpace: 'nowrap',
-					clipPath: `inset(0 ${(1 - kickerWipe) * 100}% 0 0)`,
-					opacity: f >= 0 ? 1 : 0,
+					position: 'absolute', left: L, top: KICKER_TOP, width: TYPE_W,
+					fontFamily: FONT_UI, fontWeight: 800, fontSize: 28, letterSpacing: '0.24em',
+					textTransform: 'uppercase', color: YELLOW, whiteSpace: 'nowrap',
+					opacity: ruleIn, transform: `translateY(${(1 - ruleIn) * 8}px)`,
 				}}
 			>
 				{kicker}
 			</div>
 
-			{/* attribution */}
-			<div
-				style={{
-					position: 'absolute',
-					left: L,
-					top: 356,
-					width: W,
-					fontFamily: FONT.body,
-					fontWeight: 700,
-					fontSize: 26,
-					letterSpacing: '0.12em',
-					textTransform: 'uppercase',
-					color: C.yellow,
-					opacity: attrIn,
-					transform: `translateY(${(1 - attrIn) * 12}px)`,
-					whiteSpace: 'nowrap',
-				}}
-			>
-				{attribution}
+			{/* NAME / ROLE */}
+			<div style={{position: 'absolute', left: L, top: NAME_TOP, width: TYPE_W, opacity: nameIn, transform: `translateY(${(1 - nameIn) * 12}px)`}}>
+				<div style={{fontFamily: FONT_HEAD, fontWeight: 900, fontSize: 50, letterSpacing: '-1px', color: INK, textTransform: 'uppercase', whiteSpace: 'nowrap', lineHeight: 1}}>
+					{name.trim()}
+				</div>
+			</div>
+			<div style={{position: 'absolute', left: L, top: ROLE_TOP, width: TYPE_W, opacity: roleIn}}>
+				<div style={{fontFamily: FONT_UI, fontWeight: 600, fontSize: 25, letterSpacing: '0.12em', color: MUTED, textTransform: 'uppercase', whiteSpace: 'nowrap'}}>
+					{role}
+				</div>
 			</div>
 
-			{/* serif quote */}
-			<div style={{position: 'absolute', left: L, top: 432, width: W}}>
+			{/* the quote */}
+			<div style={{position: 'absolute', left: L, top: QUOTE_TOP, width: TYPE_W}}>
 				{lines.map((line, li) => {
 					const words = line.text.split(' ');
-					// locate the accent phrase inside the line, in words
 					let accFrom = -1;
 					let accTo = -2;
 					if (line.accent) {
@@ -213,92 +160,43 @@ export const PersonQuote: React.FC<PersonQuoteProps> = ({
 							accTo = accFrom + line.accent.split(' ').length - 1;
 						}
 					}
-					// group consecutive words so the accent phrase sits on ONE continuous bar
-					const groups: {words: string[]; accent: boolean; first: number}[] = [];
-					words.forEach((w, i) => {
-						const acc = i >= accFrom && i <= accTo;
-						const last = groups[groups.length - 1];
-						if (last && last.accent === acc) last.words.push(w);
-						else groups.push({words: [w], accent: acc, first: wordIndex + i});
-					});
-					wordIndex += words.length;
+					const accFirst = accFrom >= 0 ? wordStart + (lineStarts[li] + accFrom) * stagger : 0;
+					const accLast = accTo >= 0 ? wordStart + (lineStarts[li] + accTo) * stagger : 0;
+					const sweep = accFrom >= 0 ? map(f, accLast + 6, accLast + 18, 0, 1) : 0;
 
 					return (
 						<div
 							key={`${li}-${line.text}`}
 							style={{
-								display: 'flex',
-								flexWrap: 'wrap',
-								alignItems: 'baseline',
-								gap: '0 14px',
-								fontFamily: FONT.serif,
-								fontWeight: 800,
-								fontSize: size,
-								lineHeight: 1.06,
-								color: C.white,
-								marginBottom: 2,
+								position: 'relative', display: 'flex', flexWrap: 'wrap', alignItems: 'baseline',
+								gap: '0 14px', fontFamily: FONT_HEAD, fontWeight: 900, fontSize: size,
+								lineHeight: 1.04, letterSpacing: '-2.6px', textTransform: 'uppercase', marginBottom: 6,
 							}}
 						>
-							{groups.map((g, gi) => {
-								const start = wordStart + g.first * stagger;
-								const w = pop(frame - from, start, {damping: 15, stiffness: 120, mass: 0.7});
-								const sweep = g.accent ? ease(frame - from, start + 4, start + 13, 0, 1) : 0;
-								const text = g.words.join(' ');
-								const punctOnly = /^[.,;:!?"”’)]/.test(text);
-								const pad = punctOnly ? '0 4px' : '0 15px';
-								const shared: React.CSSProperties = {
-									display: 'inline-flex',
-									gap: '0 14px',
-									padding: pad,
-									whiteSpace: 'nowrap',
-								};
+							{words.map((w, wi) => {
+								const start = wordStart + (lineStarts[li] + wi) * stagger;
+								const p = pop(f, start, {damping: 15, stiffness: 120});
+								const isAcc = wi >= accFrom && wi <= accTo;
 								return (
 									<span
-										key={`${gi}-${text}`}
+										key={`${wi}-${w}`}
 										style={{
-											position: 'relative',
-											display: 'inline-block',
-											marginLeft: punctOnly ? -14 : 0,
-											opacity: Math.min(1, w * 1.6),
-											transform: `translateY(${(1 - w) * 34}px)`,
+											position: 'relative', display: 'inline-block',
+											color: isAcc ? '#0B0B0F' : INK,
+											opacity: Math.min(1, p * 1.6),
+											transform: `translateY(${(1 - p) * 40}px)`,
 										}}
 									>
-										{g.accent ? (
+										{isAcc ? (
 											<span
 												style={{
-													position: 'absolute',
-													left: 0,
-													top: 0,
-													bottom: -48,
-													right: 0,
-													transform: `scaleX(${sweep})`,
-													transformOrigin: 'left center',
-													background: C.yellow,
-													borderRadius: 6,
+													position: 'absolute', left: -8, right: -8, top: 4, bottom: -2,
+													background: YELLOW, borderRadius: 4, transform: `scaleX(${sweep})`,
+													transformOrigin: 'left center', zIndex: 0,
 												}}
 											/>
 										) : null}
-										<span style={{...shared, position: 'relative', color: C.white}}>
-											{g.words.map((t) => (
-												<span key={t}>{t}</span>
-											))}
-										</span>
-										{g.accent ? (
-											<span
-												style={{
-													...shared,
-													position: 'absolute',
-													left: 0,
-													top: 0,
-													color: '#000000',
-													clipPath: `inset(0 ${(1 - sweep) * 100}% 0 0)`,
-												}}
-											>
-												{g.words.map((t) => (
-													<span key={t}>{t}</span>
-												))}
-											</span>
-										) : null}
+										<span style={{position: 'relative', zIndex: 1}}>{w}</span>
 									</span>
 								);
 							})}
@@ -307,35 +205,23 @@ export const PersonQuote: React.FC<PersonQuoteProps> = ({
 				})}
 			</div>
 
-			{/* stat pill */}
-			<div
-				style={{
-					position: 'absolute',
-					left: L,
-					top: 800,
-					opacity: Math.min(1, pillIn * 1.5),
-					transform: `scale(${0.72 + 0.28 * pillIn})`,
-					transformOrigin: 'left center',
-				}}
-			>
-				<div
-					style={{
-						display: 'inline-block',
-						padding: '10px 20px 11px',
-						borderRadius: 999,
-						background: C.yellow,
-						color: '#000000',
-						fontFamily: FONT.head,
-						fontWeight: 800,
-						fontSize: 28,
-						letterSpacing: '0.02em',
-						whiteSpace: 'nowrap',
-						boxShadow: '0 10px 30px rgba(0,0,0,0.45)',
-					}}
-				>
-					{pill}
+			{/* stat block */}
+			<div style={{position: 'absolute', left: L, top: STAT_TOP, opacity: Math.min(1, statIn * 1.6), transform: `translateY(${(1 - statIn) * 18}px)`}}>
+				<div style={{borderTop: `6px solid ${YELLOW}`, paddingTop: 20, marginTop: -26}}>
+					<div style={{fontFamily: FONT_UI, fontWeight: 700, fontSize: 23, letterSpacing: '0.18em', color: MUTED, textTransform: 'uppercase'}}>
+						{pillLabel(pill)}
+					</div>
+					<div style={{fontFamily: FONT_HEAD, fontWeight: 900, fontSize: 58, letterSpacing: '-1.2px', color: INK, fontVariantNumeric: 'tabular-nums', lineHeight: 1.05}}>
+						{pill}
+					</div>
 				</div>
 			</div>
 		</div>
 	);
 };
+
+/** "NOV 26" -> "THE DATE", "RSA-2048" -> "THE CLAIM": a quiet label above the value. */
+function pillLabel(v: string): string {
+	return /rsa/i.test(v) ? 'THE CLAIM' : 'THE DATE';
+}
+

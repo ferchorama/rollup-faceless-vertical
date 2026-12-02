@@ -44,7 +44,7 @@ export const Hook: React.FC = () => {
 
   // @remotion/paths: the line draws with evolvePath and the head rides getPointAtLength
   const len = React.useMemo(() => getLength(path), [path]);
-  const dp = inOut(clamp01(t / draw));
+  const dp = draw <= 0.001 ? 1 : inOut(clamp01(t / draw));
   const evo = evolvePath(dp, path);
   const head = getPointAtLength(path, len * dp);
   const headOp = 1 - clamp01((t - (draw - 0.05)) / 0.22);
@@ -56,7 +56,7 @@ export const Hook: React.FC = () => {
 
   const longest = lines.reduce((a, b) => (String(a).length >= String(b).length ? a : b), '');
   const size = fitOneLine(String(longest), 560, 56, 96);
-  const at0 = Number(scene.first_word_at ?? 0.1);
+  const at0 = Math.min(Number(scene.first_word_at ?? 0.1), 0);
   const pulseAt = Number(scene.pulse_at ?? 3.0);
   const pulse = pulseAt < 90 ? 1 + 0.04 * Math.abs(Math.sin(clamp01((t - pulseAt) / 0.8) * Math.PI * 3)) * (t >= pulseAt && t < pulseAt + 0.8 ? 1 : 0) : 1;
   const chipAt = Number(scene.chip_at ?? 0.7);
@@ -71,10 +71,10 @@ export const Hook: React.FC = () => {
     <>
       <div style={{position: 'absolute', zIndex: 3, left: 126, top: 312, width: 660, paddingLeft: look.hookGutter}} data-box="hook-band" data-kind="text">
         <div style={{fontFamily: FONT_HEAD, fontWeight: 900, fontSize: size, lineHeight: 0.94, letterSpacing: '-3px', textTransform: 'uppercase', color: YELLOW, transform: `scale(${pulse})`, transformOrigin: '0% 50%', ...(look.hookGutter ? {fontFamily: FONT_UI, letterSpacing: '0.02em', textTransform: 'none'} : {})}}>
-          <KineticWords text={String(lines[0] ?? '')} at={at0} />
+          {at0 <= 0 ? String(lines[0] ?? '') : <KineticWords text={String(lines[0] ?? '')} at={at0} />}
         </div>
         <div style={{fontFamily: FONT_HEAD, fontWeight: 900, fontSize: size, whiteSpace: 'nowrap', lineHeight: 0.94, letterSpacing: '-3px', textTransform: 'uppercase', color: RED, ...(look.hookGutter ? {fontFamily: FONT_UI, letterSpacing: '0.02em', textTransform: 'none'} : {})}}>
-          <KineticWords text={String(lines[1] ?? '')} at={at0 + 0.18} />
+          {at0 <= 0 ? String(lines[1] ?? '') : <KineticWords text={String(lines[1] ?? '')} at={at0 + 0.18} />}
         </div>
       </div>
       <div style={{position: 'absolute', zIndex: 3, left: LEFT, top: TOP, width: W, height: H}} data-box="hook-plot" data-kind="chart">
@@ -122,3 +122,5 @@ export const Hook: React.FC = () => {
     </>
   );
 };
+
+
