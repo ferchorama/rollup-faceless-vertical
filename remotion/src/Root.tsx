@@ -2,6 +2,8 @@ import React from 'react';
 import {Composition, staticFile} from 'remotion';
 import {getAudioDurationInSeconds} from '@remotion/media-utils';
 import {FilmComposition} from './Film';
+import {AiCryptoPrompt} from './prompts/AiCryptoPrompt';
+import {TOTAL as AICRYPTO_TOTAL} from './prompts/aicrypto.data';
 import type {Film} from './lib/types';
 import {stubFilm} from './lib/stub';
 
@@ -29,7 +31,7 @@ export const calculateMetadata = async ({props}: {props: Film}) => {
 };
 
 export const Root: React.FC = () => (
-  <Composition
+  <><Composition
     id="Film"
     component={FilmComposition}
     durationInFrames={90}
@@ -39,4 +41,7 @@ export const Root: React.FC = () => (
     defaultProps={stubFilm as Film}
     calculateMetadata={calculateMetadata}
   />
+  <Composition id="AiCrypto" component={AiCryptoPrompt} durationInFrames={Math.ceil(AICRYPTO_TOTAL * 30)} fps={30} width={1080} height={1920} />
+  </>
 );
+
