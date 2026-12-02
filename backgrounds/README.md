@@ -28,6 +28,15 @@ photo turns up).
 | fed-eccles | fed, federal reserve, rates |
 | goldman-200-west | goldman sachs |
 | bill-ackman | ackman |
+| 3d-printing | 3d printing, hook |
+| eth-coin | ethereum, crypto |
+| server-tech / datacenter-racks | internet, tech, tokenization |
+| cracked-earth | drought, bear market |
+| forest-fire | wildfire, burn |
+| dead-forest | dry forest |
+| hudson-yards-50 | blackrock |
+| us-capitol | congress, law, genius act |
+| match-flame | spark, catalyst |
 
 No food photos as backgrounds unless the user asks for them: the turkey, pie and dinner-table
 files stay in the library for that case only (`qc.py emphasis` fails them otherwise).

@@ -75,6 +75,75 @@ number without a line on screen saying where it came from.
 | Where the time goes, and what to run first | `references/performance.md` |
 
 
+## House rules added 2026-12-02 (Dry Forest) — these win over older lines below
+
+Registered at the user's request after the 2026-12-02 short. Where an older line in this file
+disagrees (caption size, the 2-4-word karaoke page, the no-portrait default), this section wins.
+
+**1. Captions are the `rollup-karaoke-captions` style, scaled to portrait.** Same look as
+`../rollup-karaoke-captions/references/style-spec.md`, every number a ratio of cap height
+(`cap = 0.04537 x 1920 = 87 px`): Barlow **Bold** caps (not Condensed, not Montserrat), white
+fill, black outline 0.061 x cap, no shadow, no scrim, no animation; the spoken word is black on a
+**`#FEEB02`** box with square corners and padding 0.327 / 0.184 / 0.122 x cap (top / bottom / x).
+One centred line per page; a page breaks on a >0.55 s gap, at sentence end (`. ? !`), at a scene
+cut, at 8 words, or at 86% of frame width. The type is static per page; only the box hops, and it
+cuts (no easing). Only a single word wider than the line may shrink. Baseline y 1606 (box
+1491-1622), above the platform chrome. Reference implementation:
+`remotion/src/components/KaraokeCaptions.tsx` (measures with canvas after the font loads).
+
+**2. Every beat has a background photo of what is being said, moving slowly.** Real, downloaded,
+recorded in `backgrounds/manifest.json`; matched to the spoken words of that beat (3D printer under
+"3D printing", cracked earth under "drought", the US Capitol under "the stablecoin law", 50 Hudson
+Yards under "BlackRock"). Motion is one slow move per beat: scale 1.04 -> 1.14 plus a 30 px drift,
+3 px blur, 70% black tint (stronger at top and bottom for the headline and captions), the faint
+120 px grid drifting over it. Never a pulse, never a light sweep. **Only the photo moves:** the content layer (headline, cards, charts, portraits, captions) never zooms, pushes or drifts with it; content moves only through its own entrances. A whole-scene push-in reads as the frame breathing and was rejected by the user on 2026-12-02. Component: `Photo` in the Dry
+Forest project (`vertical/2026-12-02/dry-forest-project/src/lib/ui.tsx`).
+
+**3. Icons are Lucide** (`https://github.com/lucide-icons/lucide`, npm `lucide-react`, ISC).
+One stroke family on a 24 grid, stroke 1.6-2.2, recoloured per beat in white or grey (yellow
+only if that beat's accent is yellow). No emoji, no hand-drawn icon when Lucide has one.
+
+**4. Up to two portraits per film, of people the voice names.** Black and white with an 8 px white
+keyline, made with `scripts/cutout.py` (resize to final height -> ISNet segment -> keyline ->
+desaturate last; base and the sides where shoulders leave the source frame are dissolved).
+Usage: `python scripts/cutout.py <src> <out.png> <height_px> .tools/cache/models/isnet-general-use.onnx [l,t,r,b crop fractions]`; pass `u2net.onnx` as the model for the fallback. Pick a source photo whose subject
+separates from its background: a dark suit on a dark set loses a shoulder in both models (the
+2022 Saylor video still failed; the 2016 studio portrait works). Placement: head and shoulders
+upper right, at least 500 px tall, **anchored behind the top edge of the person's quote card**
+(the card overlaps the dissolved base by ~90 px) — never floating beside a card, never cut by the
+frame edge (`left + width <= 960`). Flies in from its edge, unrotates, settles, slow drift.
+Library copies: `logos/photos/*-cutout.png` (licences in `logos/photos/README.md`).
+
+**5. Real brand logos, downloaded.** Commons or the brand's press kit (`logos/manifest.json`), or
+Simple Icons (CC0, npm `simple-icons`) for crypto marks. Single dark ink set to white for the dark
+plate, brand colours unchanged (Strategy keeps its orange B). Anything with no obtainable file is
+set in type in a rectangular tag and listed in the report.
+
+**6. Yellow is rationed, and so is the italic serif.** Yellow text only for: the hook number, at
+most one payoff number per act (900X -> 10X, 15 YEARS), the spark, the karaoke box, a THEORY
+dashed outline if it is the beat's only accent. Everything else is white or grey; dissent beats use
+amber. The Instrument Serif italic keyword appears in **five headlines at most** (hook, open loops,
+the closer); every other headline is plain Barlow Condensed caps.
+
+**7. The identity lockup is on for the whole film**, top-left at y 104-230, as in the 2026-11-30
+cuts: the Rollup mark at **>= 270 px wide** | divider | 96 px avatar in a yellow ring | name +
+handle (e.g. Robbie @robbieklages) | role line. Headlines start at y 250 under it.
+
+**8. Getting assets when the shells cannot reach the web.** The sandbox shells (cloud and the
+desktop VM) are proxied and refuse Wikimedia and most sites; npm, PyPI and GitHub work. Use the
+Claude built-in browser: open commons.wikimedia.org, query the API from the page
+(`prop=imageinfo&iiurlwidth=2400&iiextmetadatafilter=LicenseShortName|Artist`), fetch the blob and
+save it with an `<a download>` click (files land in Downloads, named `rollup-*`); ask the user to
+move them into the project folder, then stage them. Record page, licence and artist in the manifest.
+
+**9. Encode on the user's computer.** All delivery encodes run on the user's machine, not the cloud
+workspace: move the render master to the project folder and run ffmpeg there. The desktop shell is
+a Linux VM without the GPU (`h264_nvenc` fails with "Cannot load libcuda.so.1"), so it encodes
+libx264 on the user's CPU; for NVENC, give the user the Windows command (`-c:v h264_nvenc -cq 19
+-preset p5`) or run it through a Windows-side tool when one is available. Render Remotion with
+`--concurrency=1` on Linux Chrome 158: at 2, about 1 frame in 4 came back tiled; scan the master
+for repeated tiles before delivering.
+
 ## The script is checked against marketingskills before it is locked
 
 Every script is run past **https://github.com/coreyhaines31/marketingskills** before the voice
@@ -347,7 +416,7 @@ Forbidden, and each has shipped as a defect at least once:
 - **no diagonal light-streak / light-leak sweep** across the frame;
 - no gradient mesh, no colour wash behind the type.
 
-**Captions are karaoke, and these are the mechanics.** Word-timed from the forced alignment,
+**Captions are karaoke, and these are the mechanics** (superseded 2026-12-02 by "House rules added 2026-12-02", rule 1: the rollup-karaoke-captions style). Word-timed from the forced alignment,
 2-4 words per page, ALL CAPS Barlow 800 at 72 px in the 1330-1520 band. Inactive words are white
 with a 6 px black outline; **the word being spoken is a yellow box with black text**, sitting
 slightly proud of the line. The caption never moves to a new page mid-word and never covers the
@@ -604,6 +673,7 @@ scripts/
   sfx.py            the persistent SFX library (manifest, licences, levels)
   fx.py             the effects catalogue, as a lookup (not code that runs)
   measure_energy.py is the frame moving, and is there colour in it
+  cutout.py         B&W portrait cut-out with white keyline (ISNet / U2Net, 2026-12-02 rule 4)
 references/
   formats.md  naming.md  research.md  script.md  look.md  density.md
   effects.md  themes.md  composition.md  audio.md  hardware.md  qc.md
@@ -614,6 +684,7 @@ remotion/src/
   lib/treatments.ts chart-led / type-led / photo-led, as tokens
   lib/audio.ts      loudness and onsets -> camera, glow, music gain
   themes/looks.ts   the four skins
+  components/KaraokeCaptions.tsx  the rollup-karaoke-captions look for portrait (2026-12-02 rule 1)
 assets/
   fonts/            Barlow 800/900, Inter (OFL, self-hosted)
   brand/            the white Rollup bug
@@ -667,7 +738,7 @@ user to install Node, Python, ffmpeg, or a browser — run setup instead.
   - `strong`: a 1.08 pop plus accent glow, no rings.
   Word-synced and no dimming either way. `qc.py emphasis` FAILS any `// say:` or
   `// release` highlight tween that uses boxShadow, outline or border.
-* **Captions are at least 72 px** (default 76, max 3 words per page, width measured
+* **Captions are at least 72 px** (superseded: rule 1 of the 2026-12-02 house rules sets cap 87 px, Barlow Bold, one line, 8-word / 86% pages) (default 76, max 3 words per page, width measured
   per word pill).
 * **The Rollup bug is at least 270 px wide** (default 280 at top 214, right 96).
 * **A topic-related background photo with a black tint is always required** on every
