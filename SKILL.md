@@ -1,6 +1,6 @@
 ---
 name: rollup-faceless-vertical
-description: Build a faceless 9:16 news short (1080x1920, 60-90s) from a topic, a sourced script and a voiceover, ending on an unchanged Rollup outro. Use when asked to make or fix a vertical/faceless/data-driven news short, a TikTok/Reels/Shorts explainer, a triple-hook market video, or to turn a researched story plus a VO into a rendered master. Covers the daily topic scan and sourcing rules, choosing one of six script formats, the plan that states how this film differs from the last, the script, word-timed karaoke captions, the beat plan snapped to the voice, the shot grammar (treatment, variant), audio-reactive motion, a ducked music bed, verification gates, the delivery encode and the folder layout. Runs on Remotion (React, rendered frame by frame) and works in any agent harness.
+description: Build a faceless 9:16 news short (1080x1920, 60-90s) from a topic, a sourced script and a voiceover, ending on an unchanged Rollup outro. Use when asked to make or fix a vertical/faceless/data-driven news short, a TikTok/Reels/Shorts explainer, a triple-hook market video, or to turn a researched story plus a VO into a rendered master. Covers the daily topic scan and sourcing rules, choosing one of six script formats, the plan that states how this film differs from the last, the script, word-timed karaoke captions, the beat plan snapped to the voice, the look (dark broadcast, or the separate white paper look from 2026-11-27), the shot grammar (treatment, variant), audio-reactive motion, a ducked music bed, verification gates, the delivery encode and the folder layout. Runs on Remotion (React, rendered frame by frame) and works in any agent harness.
 ---
 
 # The Rollup — faceless vertical short
@@ -63,6 +63,7 @@ number without a line on screen saying where it came from.
 | Writing the script and the hook | `references/script.md` |
 | **Checking the script against the marketing copy rules before it locks** | `references/script.md`, and the marketingskills library below |
 | The look, the grid, the type scale | `references/look.md` |
+| **The paper (white) look: its own parameters, from vertical/2026-11-27** | `references/theme-paper.md` |
 | **Quoting a person: the one format, and when it is mandatory** | `references/quoting.md` |
 | **Filling the frame, and the mistakes that cost a day** | `references/density.md` |
 | The effects catalogue, and what each beat uses | `references/effects.md` |
@@ -75,7 +76,25 @@ number without a line on screen saying where it came from.
 | Where the time goes, and what to run first | `references/performance.md` |
 
 
-## House rules added 2026-12-02 (Dry Forest) — these win over older lines below
+## Choose the look: dark (default) or paper (white)
+
+Every film is built in one of two looks. They are **separate concepts**, not one design in two
+colours. Ask the user which one when the brief does not say; it is a whole-film choice made before
+layout.
+
+| | **dark** (default) | **paper** |
+|---|---|---|
+| What it is | a broadcast package | a printed broadsheet that turns its pages |
+| Parameters | the house rules below (2026-12-02 and 2026-12-03) | the parameters found in `vertical/2026-11-27` (Fed Hike "A skill" v6), plus the user's 2026-12-03 additions (host byline, generous `#F7931A`, icons, diagrams and motion), all in `references/theme-paper.md` |
+| Reference | `vertical/2026-12-03/the-lock-project`, `vertical/2026-12-02/dry-forest-project` | parameters: `vertical/work/2026-11-27-fed-hike-a2` (composition `FedHikeA2`); full film: `vertical/2026-12-03/the-lock-paper` (white v3 = current default) |
+| Kit | `src/lib/ui.tsx` of the reference projects | `remotion/themes/paper/` (components, motion kit, and the worked example `example-the-lock/`) |
+
+The dated house-rule sections below define the **dark** look. They do not carry over to a paper
+film: no photo behind every beat, no glass, no yellow karaoke box, no 36 px override of the paper
+type scale. The host still appears: the paper look has its own byline (top-left, opposite the masthead). A paper film follows `references/theme-paper.md` and nothing
+else for its look.
+
+## House rules added 2026-12-02 (Dry Forest) — dark look; these win over older lines below
 
 Registered at the user's request after the 2026-12-02 short. Where an older line in this file
 disagrees (caption size, the 2-4-word karaoke page, the no-portrait default), this section wins.
@@ -103,7 +122,7 @@ Forest project (`vertical/2026-12-02/dry-forest-project/src/lib/ui.tsx`).
 One stroke family on a 24 grid, stroke 1.6-2.2, recoloured per beat in white or grey (yellow
 only if that beat's accent is yellow). No emoji, no hand-drawn icon when Lucide has one.
 
-**4. Up to two portraits per film, of people the voice names.** Black and white with an 8 px white
+**4. Up to two portraits per film, of people the voice names** (three or more when three or more are named: rule 11). Black and white with an 8 px white
 keyline, made with `scripts/cutout.py` (resize to final height -> ISNet segment -> keyline ->
 desaturate last; base and the sides where shoulders leave the source frame are dissolved).
 Usage: `python scripts/cutout.py <src> <out.png> <height_px> .tools/cache/models/isnet-general-use.onnx [l,t,r,b crop fractions]`; pass `u2net.onnx` as the model for the fallback. Pick a source photo whose subject
@@ -143,6 +162,77 @@ libx264 on the user's CPU; for NVENC, give the user the Windows command (`-c:v h
 -preset p5`) or run it through a Windows-side tool when one is available. Render Remotion with
 `--concurrency=1` on Linux Chrome 158: at 2, about 1 frame in 4 came back tiled; scan the master
 for repeated tiles before delivering.
+
+## House rules added 2026-12-03 (The Lock) — dark look; these win over older lines above and below
+
+Learned on `vertical/2026-12-03/the-lock-project` (8 tech giants' post-quantum statement, Andy +
+Robbie cuts). Where an older line disagrees (the two-portrait cap, monogram avatars on X cards),
+this section wins.
+
+**10. A quoted X post shows the handle's real profile picture.** Never a glass monogram, even if
+the brief asks for monograms. Fetch each quoted handle's current picture per video:
+`curl -sSL -A "RollupVerticalBuild/1.0 (asset fetch)" -o public/avatars/<handle>.jpg "https://unavatar.io/x/<handle>?fallback=false"`
+(lower-case file names, 3 s between requests, 400 x 400 jpg). Look at the contact sheet before
+use: the picture is whatever the account shows today (a rocket, a cartoon, laser eyes), and that
+is correct. Use it on every card that stands for the post, including reprises (cards that crumble
+later). Record handle, URL and date in the manifest. A monogram stays only for a quote that is
+not an X post (a podcast, an interview). Helper: `pfp(handle)` in
+`the-lock-project/src/components/Cards.tsx`, `Avatar` takes `src`.
+
+**11. Three or more people named means three or more portraits.** The two-portrait cap in rule 4
+does not apply when the voice names three or more people with free photos: give each a
+portrait-led beat (cut-out upper right, card anchored over its base). When the only free photo is
+low resolution, use a 320 px B&W circle crop centred on the face instead of a cut-out. Check that
+a `photo` field spread in from `data.json` does not override the circle (`{...V.x, photo:
+undefined, circle: ...}`): it rendered one face full size.
+
+**12. Ration the hero prop.** A film about "the lock" drew a padlock in every beat and the user
+called it overused. The hero prop gets at most four beats (hook, one mid-film turn, finale);
+every other beat uses a Lucide icon, a real logo, a portrait or a data card. The background
+photos must not repeat the prop either (no padlock photos behind a padlock scene).
+
+**13. Type floor 36 px for anything read on a phone.** Tags, dates, handles, titles, labels and
+roster chips are >= 36 px at 1080 wide (the qc gate's 24 px is a floor, not a target). The identity
+lockup keeps its house sizes. When a line would wrap at 36 px (handle + title beside an avatar),
+put the second part on its own line; never shrink it.
+
+**14. A group of signatory logos is a grid of square tiles.** Not wide wordmarks in a row: they
+cannot share a height, so they never align. Use each brand's square mark (Simple Icons, CC0, or
+the brand's app icon), all in identical tiles (196 x 196, 104 px mark, the name in Barlow
+Condensed 36 caps below), on a 4 x 2 grid with equal gaps, aligned to the 60 px margin. **Anthropic's
+real mark is the "A\" glyph** (Simple Icons `anthropic`); never typeset "A\" or use a lookalike.
+Multi-colour marks (Google G, Microsoft squares) keep their colours; single-ink marks go white.
+
+**15. The VO never repeats the hook at the end.** If the script's last line restates the opening
+line, cut it from the VO in the silence after the real last line (0.12 s fade, keep the uncut
+take as `vo-full.wav`) and fix the script source too, so the next voice is generated without it.
+The loop already returns to the hook; saying it again doubles it.
+
+**16. Hand over a TTS-ready script.** When asked for the script for another voice, give the
+`.md`'s VO text as plain paragraphs with `<break time="0.6s" />` after each paragraph (the
+user's format; check `references/audio.md` for which models honour break tags), and save it next to
+the brief as `vo-script.txt`.
+
+**17. Wikimedia Commons rate limits: slow down, never disguise.** On HTTP 429, honour
+`Retry-After` (else back off 15 s x attempt), pace 3-4 s between requests and ask for standard
+thumbnail widths (`iiurlwidth` 1280). Never switch to a browser User-Agent to get round it: the
+permission classifier blocks that as unauthorised access. Keep the honest UA
+`RollupVerticalBuild/1.0 (asset fetch)`.
+
+**18. Whisper on a new take: clean the tail.** faster-whisper large-v3-turbo added tokens after
+the last spoken word (hallucinated in trailing silence) and split tokens (`U .S.`, `co -CEO`).
+Truncate after the known last word, merge splits, fix name spellings, then run `align_vo.py`
+(wav2vec2) on the cleaned list. Set the last word's end from `silencedetect -40 dB`, not the
+aligner, so the loop hold starts after the voice.
+
+**19. Delivery encode on the Windows box (RTX 3060).** Remotion renders with `--gl=angle` (GPU).
+The raw is full-range `yuvj420p` and the mix is about -12 LUFS; the delivery pass fixes both:
+`-vf "scale=in_range=full:out_range=tv,format=yuv420p" -c:v h264_nvenc -preset p5 -rc vbr -cq 19 -b:v 0 -profile:v high -color_range tv`
+with two-pass `loudnorm=I=-14:TP=-1.5:LRA=11:<measured>:linear=true`, AAC 256k 48 kHz,
+`+faststart`. Under Git Bash the per-project `scripts/make.sh andy|robbie|both [--stills t,...]`
+is the bash twin of `make.ps1`: it flips `variant.ts`, type-checks, renders, measures, encodes,
+verifies, and leaves the switch on `andy`. Per take, `scripts/timing.py` keeps its own leading
+trim and measured speech end (`TAKES[...]`), writing `timing.<who>.ts`.
 
 ## The script is checked against marketingskills before it is locked
 
@@ -521,7 +611,7 @@ bug is on for the whole VO and off for the outro.
 
 ## House rules that are not style preferences
 
-- **No faces, no photos of people.** Names appear as type. A person is a credit line. Two exceptions exist, and only when the brief asks for them: the host's own avatar inside the identity lockup, and a named subject's cut-out portrait, shown at the beat that names them and not before. A stock face, a look-alike or a generated face is still refused.
+- **No faces, no photos of people.** Names appear as type. A person is a credit line. Three exceptions exist: the host's own avatar inside the identity lockup; a named subject's cut-out portrait, shown at the beat that names them and not before; and the real X profile picture on a quoted X post card (house rule 10). A stock face, a look-alike or a generated face is still refused.
 - **A named brand shows its logo**, or its text label at the same box, on a
   transparent background that reads on the dark plate: the brand's own reversed file; failing that, the downloaded mark with its
   single dark ink (a black or near-black wordmark) set to white, which is the reversed
