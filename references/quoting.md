@@ -19,6 +19,9 @@ names a person" without a spec flag, so today this is a review rule, not a FAIL.
 `remotion/src/components/PersonQuote.tsx` is the component for it and is not wired into
 `SceneView` yet either — see the status note at the foot of this page.
 
+**Quoting an X post:** the post card's avatar is the handle's real current profile picture
+(`unavatar.io/x/<handle>`), never a monogram; see SKILL.md house rule 10.
+
 If the person is named but **no portrait exists**, the portrait slot holds their
 organisation's mark in the same layout (Pershing Square for Ackman, for example). Never
 substitute a stock photo of a person, and never invent a face.
