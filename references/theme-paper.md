@@ -1,8 +1,8 @@
 # The paper look: a printed broadsheet (white version)
 
 Paper is a **separate concept** from the dark look, not a recolour of it. Its parameters are the
-ones found in **the 2026-11-27 Fed Hike "A skill" cut** (in the show's `vertical` project). Use those
-parameters and nothing else. The dark look's house rules (SKILL.md, the sections dated 2026-12-02
+ones found in **the 2026-11-27 Fed Hike "A skill" cut** (in the show's `vertical` project). Use
+those parameters and nothing else. The dark look's house rules (SKILL.md, the sections dated 2026-12-02
 and 2026-12-03) do not apply to a paper film.
 
 ## Source of truth
