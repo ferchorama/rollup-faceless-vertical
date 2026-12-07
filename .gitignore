@@ -8,7 +8,10 @@
 # ============================================================
 
 # ---- skill-local toolchain (rebuilt by setup.ps1 / setup.sh) ----
-# uv, portable Node, portable ffmpeg, Playwright Chromium.
+# The env lives in the PROJECT the skill is used in: <work>/.rollup-env/faceless-vertical/
+# (.venv, .tools, node, ffmpeg, Playwright). The entries below are the legacy
+# in-skill locations, kept so an old checkout never commits them.
+.rollup-env/
 .tools/
 .venv/
 .venv-align/

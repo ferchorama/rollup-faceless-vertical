@@ -20,27 +20,28 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 chmod +x setup.sh && ./setup.sh
 ```
 
-Setup is idempotent. It installs:
+Setup is idempotent. Everything installs into `<project>/.rollup-env/faceless-vertical/`,
+the folder of the project you run it from — never inside this skill. It installs:
 
-- `uv` and a managed Python 3.12 in `.tools/`
-- a project venv in `.venv/` from `pyproject.toml` / `uv.lock`
+- `uv` and a managed Python 3.12 in `.rollup-env/.../tools/`
+- a project venv in `.rollup-env/.../venv/` from `pyproject.toml` / `uv.lock`
 - `torch` / `torchaudio` (for forced word alignment)
-- official Node.js 22 LTS in `.tools/node`
+- official Node.js 22 LTS in `.rollup-env/.../tools/node`
 - `remotion/package-lock.json` (Remotion 4.0.547) via `npm ci`, plus Remotion's headless Chrome
-- Playwright Chromium in `.tools/playwright`
-- portable `ffmpeg` / `ffprobe` in `.tools/ffmpeg`
+- Playwright Chromium in `.rollup-env/.../tools/playwright`
+- portable `ffmpeg` / `ffprobe` in `.rollup-env/.../tools/ffmpeg`
 
 Copy `.env.example` to `.env` only when a job will call ElevenLabs. Setup itself
 does not need a key.
 
-Then load the local tools:
+Then load the local tools (setup prints the exact path):
 
-```bash
+```powershell
 # Windows PowerShell
-. .\.tools\env.ps1
+. <project>\.rollup-env\faceless-vertical\tools\env.ps1
 
 # macOS / Linux
-source .tools/env.sh
+source <project>/.rollup-env/faceless-vertical/tools/env.sh
 ```
 
 `scripts/tooling.py` resolves the same paths automatically.

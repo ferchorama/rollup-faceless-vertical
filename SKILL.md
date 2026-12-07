@@ -125,7 +125,7 @@ only if that beat's accent is yellow). No emoji, no hand-drawn icon when Lucide 
 **4. Up to two portraits per film, of people the voice names** (three or more when three or more are named: rule 11). Black and white with an 8 px white
 keyline, made with `scripts/cutout.py` (resize to final height -> ISNet segment -> keyline ->
 desaturate last; base and the sides where shoulders leave the source frame are dissolved).
-Usage: `python scripts/cutout.py <src> <out.png> <height_px> .tools/cache/models/isnet-general-use.onnx [l,t,r,b crop fractions]`; pass `u2net.onnx` as the model for the fallback. Pick a source photo whose subject
+Usage: `python scripts/cutout.py <src> <out.png> <height_px> <project>/.rollup-env/faceless-vertical/cache/models/isnet-general-use.onnx [l,t,r,b crop fractions]`; pass `u2net.onnx` as the model for the fallback. Pick a source photo whose subject
 separates from its background: a dark suit on a dark set loses a shoulder in both models (the
 2022 Saylor video still failed; the 2016 studio portrait works). Placement: head and shoulders
 upper right, at least 500 px tall, **anchored behind the top edge of the person's quote card**
@@ -315,9 +315,12 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ./setup.sh
 ```
 
-Setup is idempotent and stays inside `.tools/`, `.venv/` and `remotion/node_modules/`. It
-installs portable Node into `.tools/node`, runs `npm ci` in `remotion/` (lockfile-pinned Remotion 4.0.547)
-and downloads Remotion's own headless Chrome (`remotion browser ensure`). It needs no admin rights and does not change the system PATH. Involve the user only
+Setup is idempotent and stays inside `<project>/.rollup-env/faceless-vertical/`, never
+inside this skill folder. It installs portable Node into `.rollup-env/.../tools/node`,
+runs `npm ci` in `remotion/` (lockfile-pinned Remotion 4.0.547) and downloads Remotion's
+own headless Chrome (`remotion browser ensure`). Run it from the project folder; if the
+current folder is the skills library it stops and asks for `-Work <project>`. It needs no
+admin rights and does not change the system PATH. Involve the user only
 when something strictly requires them, and say exactly why:
 
 - An API key (copy `.env.example` to `.env` and fill `ELEVENLABS_API_KEY`) when
@@ -326,14 +329,15 @@ when something strictly requires them, and say exactly why:
   should not need one).
 - A license acceptance the vendor requires a person to click.
 
-After setup, load the local tools before any other command:
+After setup, load the local tools before any other command (the path is printed at the
+end of setup; it points into the project's `.rollup-env`):
 
-```bash
+```powershell
 # Windows PowerShell
-. .\.tools\env.ps1
+. <project>\.rollup-env\faceless-vertical\tools\env.ps1
 
 # macOS / Linux
-source .tools/env.sh
+source <project>/.rollup-env/faceless-vertical/tools/env.sh
 ```
 
 `scripts/tooling.py` also resolves them automatically. Do not assume `node`,
