@@ -32,6 +32,21 @@ run it.
 Read them on the web: do not ask the user to install anything, and they are never runtime
 dependencies. Where a library and this skill disagree, this skill wins.
 
+## Where your files go
+
+Never inside this skill's folder. Pick the project folder in this order:
+1. **A folder the user names** for this job: use it.
+2. **Otherwise `vertical_root`** in `~/.rollup-local.json`, the one per-machine settings file every Rollup
+   skill reads (also `ROLLUP_VERTICAL_ROOT` as an environment variable).
+3. **Still unknown:** ask the user once where vertical films should live, then save the answer so no
+   later session asks again:
+   `python -c "import json,os,sys;p=os.path.expanduser('~/.rollup-local.json');d=json.load(open(p)) if os.path.exists(p) else {};d['vertical_root']=sys.argv[1];json.dump(d,open(p,'w'),indent=2)" "<their folder>"`
+
+That root is the `<workspace>` of `references/naming.md`, whose layout (date folders, finished
+cuts delivered into the date folder, versions that only go up) applies inside it.
+Venvs, model caches and toolchains go in the project folder too, never in the skill or the user profile.
+Say the folder you used in your reply.
+
 ## The one law
 
 **The voice is the clock.** No scene starts on a number you typed. Every beat, every
