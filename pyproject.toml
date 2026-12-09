@@ -6,6 +6,8 @@ requires-python = ">=3.11"
 dependencies = [
     "num2words>=0.5.13",
     "soundfile>=0.12.1",
+    # Earshot procedural SFX (scripts/earshot_sfx.py), pinned to the commit the shipped takes were made with
+    "earshot[images] @ git+https://github.com/Leonxlnx/earshot@7a7f7c5c70d4a763a1eca4b3666af7c77e313f97",
 ]
 
 # torch + torchaudio come from the official PyTorch wheel index (CPU or CUDA).

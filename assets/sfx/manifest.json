@@ -1,6 +1,6 @@
 {
   "library": "rollup-faceless-vertical",
-  "version": 1,
+  "version": 2,
   "mix_spec": {
     "format": "wav 48 kHz stereo",
     "peak_dbtp": "-3 to -6 for one-shots, -1 max",
@@ -12,452 +12,478 @@
       "key": "impact",
       "file": "assets\\sfx\\impact.wav",
       "kind": "one-shot",
-      "desc": "Sudden Impact (myinstants)",
-      "licence": "free-to-use (myinstants)",
+      "desc": "Earshot boom/short seed 1",
+      "licence": "earshot (generated)",
       "shippable": true,
-      "source": "https://www.myinstants.com/media/sounds/sudden-impact-1.mp3",
-      "added": "2026-11-25T17:43:50Z",
+      "source": "earshot make --sound boom/short --seed 1 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
       "audio": {
         "codec": "pcm_s16le",
         "sample_rate": 48000,
         "channels": 2,
-        "duration": 0.726,
-        "bytes": 139542
+        "duration": 0.287
       },
-      "peak_dbfs": -4.59
-    },
-    "whoosh": {
-      "key": "whoosh",
-      "file": "assets\\sfx\\whoosh.wav",
-      "kind": "one-shot",
-      "desc": "Swoosh (myinstants)",
-      "licence": "free-to-use (myinstants)",
-      "shippable": true,
-      "source": "https://www.myinstants.com/media/sounds/swoosh.mp3",
-      "added": "2026-11-25T17:43:51Z",
-      "audio": {
-        "codec": "pcm_s16le",
-        "sample_rate": 48000,
-        "channels": 2,
-        "duration": 1.382,
-        "bytes": 265520
-      },
-      "peak_dbfs": -4.59
-    },
-    "tick": {
-      "key": "tick",
-      "file": "assets\\sfx\\tick.wav",
-      "kind": "one-shot",
-      "desc": "Clock tick (myinstants)",
-      "licence": "free-to-use (myinstants)",
-      "shippable": true,
-      "source": "https://www.myinstants.com/media/sounds/clock-tick.mp3",
-      "added": "2026-11-25T17:44:39Z",
-      "audio": {
-        "codec": "pcm_s16le",
-        "sample_rate": 48000,
-        "channels": 2,
-        "duration": 3.109,
-        "bytes": 596982
-      },
-      "peak_dbfs": -4.58
-    },
-    "pop": {
-      "key": "pop",
-      "file": "assets\\sfx\\pop.wav",
-      "kind": "one-shot",
-      "desc": "Cartoon Pop (myinstants)",
-      "licence": "free-to-use (myinstants)",
-      "shippable": true,
-      "source": "https://www.myinstants.com/media/sounds/pop_1.mp3",
-      "added": "2026-11-25T17:44:05Z",
-      "audio": {
-        "codec": "pcm_s16le",
-        "sample_rate": 48000,
-        "channels": 2,
-        "duration": 0.368,
-        "bytes": 70788
-      },
-      "peak_dbfs": -4.58
-    },
-    "riser": {
-      "key": "riser",
-      "file": "assets\\sfx\\riser.wav",
-      "kind": "one-shot",
-      "desc": "Cinematic Suspense Riser (myinstants)",
-      "licence": "free-to-use (myinstants)",
-      "shippable": true,
-      "source": "https://www.myinstants.com/media/sounds/cinematic-suspense-riser.mp3",
-      "added": "2026-11-25T17:43:52Z",
-      "audio": {
-        "codec": "pcm_s16le",
-        "sample_rate": 48000,
-        "channels": 2,
-        "duration": 8.783,
-        "bytes": 1686438
-      },
-      "peak_dbfs": -4.59
-    },
-    "tape-stop": {
-      "key": "tape-stop",
-      "file": "assets\\sfx\\tape-stop.wav",
-      "kind": "one-shot",
-      "desc": "Tape Stop (myinstants)",
-      "licence": "free-to-use (myinstants)",
-      "shippable": true,
-      "source": "https://www.myinstants.com/media/sounds/tape-stop.mp3",
-      "added": "2026-11-25T17:44:10Z",
-      "audio": {
-        "codec": "pcm_s16le",
-        "sample_rate": 48000,
-        "channels": 2,
-        "duration": 0.525,
-        "bytes": 100874
-      },
-      "peak_dbfs": -4.59
+      "peak_dbfs": -4.6,
+      "peak_t": 0.131,
+      "sha256": "386fe59aee1a8f548c6cf4bd87df5d90724b77b881f1674c500cd13b70198c21"
     },
     "boom": {
       "key": "boom",
       "file": "assets\\sfx\\boom.wav",
       "kind": "one-shot",
-      "desc": "Cinematic Boom (myinstants)",
-      "licence": "free-to-use (myinstants)",
+      "desc": "Earshot boom/wide seed 1",
+      "licence": "earshot (generated)",
       "shippable": true,
-      "source": "https://www.myinstants.com/media/sounds/cinematicboom.mp3",
-      "added": "2026-11-25T17:43:51Z",
+      "source": "earshot make --sound boom/wide --seed 1 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
       "audio": {
         "codec": "pcm_s16le",
         "sample_rate": 48000,
         "channels": 2,
-        "duration": 4.434,
-        "bytes": 851438
+        "duration": 4.28
       },
-      "peak_dbfs": -4.58
+      "peak_dbfs": -4.6,
+      "peak_t": 0.087,
+      "sha256": "ad40d3e10a94bf9b34596e2c800b529b68fb10da05e91b6bb98023246c7bc46e"
     },
-    "click": {
-      "key": "click",
-      "file": "assets\\sfx\\click.wav",
+    "whoosh": {
+      "key": "whoosh",
+      "file": "assets\\sfx\\whoosh.wav",
       "kind": "one-shot",
-      "desc": "Instant click (myinstants)",
-      "licence": "free-to-use (myinstants)",
+      "desc": "Earshot whoosh/pass seed 1",
+      "licence": "earshot (generated)",
       "shippable": true,
-      "source": "https://www.myinstants.com/media/sounds/code3.mp3",
-      "added": "2026-11-25T17:43:52Z",
+      "source": "earshot make --sound whoosh/pass --seed 1 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
       "audio": {
         "codec": "pcm_s16le",
         "sample_rate": 48000,
         "channels": 2,
-        "duration": 1.983,
-        "bytes": 380814
+        "duration": 1.515
       },
-      "peak_dbfs": -4.59
+      "peak_dbfs": -4.6,
+      "peak_t": 0.729,
+      "sha256": "106aafb4e4e0da96db67084240d1593624390599d9e5395c93f0bf220c284408"
+    },
+    "riser": {
+      "key": "riser",
+      "file": "assets\\sfx\\riser.wav",
+      "kind": "one-shot",
+      "desc": "Earshot rise/air seed 1",
+      "licence": "earshot (generated)",
+      "shippable": true,
+      "source": "earshot make --sound rise/air --seed 1 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 2.482
+      },
+      "peak_dbfs": -4.6,
+      "peak_t": 2.467,
+      "sha256": "7820c6ae948e7516ec4a0888103fd19fd5f6f4720c363faa6539eba20e339871"
+    },
+    "pop": {
+      "key": "pop",
+      "file": "assets\\sfx\\pop.wav",
+      "kind": "one-shot",
+      "desc": "Earshot pop/soft seed 1",
+      "licence": "earshot (generated)",
+      "shippable": true,
+      "source": "earshot make --sound pop/soft --seed 1 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 0.265
+      },
+      "peak_dbfs": -4.6,
+      "peak_t": 0.011,
+      "sha256": "b7544f57c9b8a0b5011b68e3b10b5f61092f1b924b140c558f4bbce15427df11"
     },
     "ui-click": {
       "key": "ui-click",
       "file": "assets\\sfx\\ui-click.wav",
       "kind": "one-shot",
-      "desc": "UI click one (myinstants)",
-      "licence": "free-to-use (myinstants)",
+      "desc": "Earshot click/soft seed 1",
+      "licence": "earshot (generated)",
       "shippable": true,
-      "source": "https://www.myinstants.com/media/sounds/ui-click-one.mp3",
-      "added": "2026-11-25T17:44:39Z",
+      "source": "earshot make --sound click/soft --seed 1 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
       "audio": {
         "codec": "pcm_s16le",
         "sample_rate": 48000,
         "channels": 2,
-        "duration": 0.078,
-        "bytes": 15044
+        "duration": 0.094
       },
-      "peak_dbfs": -4.59
+      "peak_dbfs": -4.6,
+      "peak_t": 0.002,
+      "sha256": "c892843889135a349a69e02db71f3c61841b103675867edb89bc898f11d605f2"
     },
-    "whoosh-simple": {
-      "key": "whoosh-simple",
-      "file": "assets\\sfx\\whoosh-simple.wav",
+    "tick": {
+      "key": "tick",
+      "file": "assets\\sfx\\tick.wav",
       "kind": "one-shot",
-      "desc": "",
-      "licence": "free-to-use (myinstants)",
+      "desc": "Earshot tick/soft seed 1",
+      "licence": "earshot (generated)",
       "shippable": true,
-      "source": "https://www.myinstants.com/media/sounds/transition-sound-effects-presented-by-mrsnooze-unknown-album-00-005-simple-swoosh.mp3",
-      "added": "2026-11-25T22:55:03Z",
+      "source": "earshot make --sound tick/soft --seed 1 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
       "audio": {
         "codec": "pcm_s16le",
         "sample_rate": 48000,
         "channels": 2,
-        "duration": 3.174,
-        "bytes": 609638
+        "duration": 0.042
       },
-      "peak_dbfs": -4.59
+      "peak_dbfs": -4.6,
+      "peak_t": 0.004,
+      "sha256": "9964e782a263bdd4f1096209d4b56c40c938d6f075dc0d0387c434ddf9b8b2ba"
     },
-    "whoosh-transition": {
-      "key": "whoosh-transition",
-      "file": "assets\\sfx\\whoosh-transition.wav",
+    "tape-stop": {
+      "key": "tape-stop",
+      "file": "assets\\sfx\\tape-stop.wav",
       "kind": "one-shot",
-      "desc": "",
-      "licence": "free-to-use (myinstants)",
+      "desc": "Earshot stop/tape seed 1",
+      "licence": "earshot (generated)",
       "shippable": true,
-      "source": "https://www.myinstants.com/media/sounds/transition-whoosh.mp3",
-      "added": "2026-11-25T22:55:04Z",
+      "source": "earshot make --sound stop/tape --seed 1 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
       "audio": {
         "codec": "pcm_s16le",
         "sample_rate": 48000,
         "channels": 2,
-        "duration": 1.994,
-        "bytes": 382966
+        "duration": 1.337
       },
-      "peak_dbfs": -4.59
+      "peak_dbfs": -4.6,
+      "peak_t": 0.175,
+      "sha256": "2bdee84cf11ab3396610239ae53353b7c2f3e07e740368ebb84b51854b033f21"
     },
-    "whoosh-tonal": {
-      "key": "whoosh-tonal",
-      "file": "assets\\sfx\\whoosh-tonal.wav",
+    "click": {
+      "key": "click",
+      "file": "assets\\sfx\\click.wav",
       "kind": "one-shot",
-      "desc": "",
-      "licence": "free-to-use (myinstants)",
+      "desc": "Earshot switch/small seed 1",
+      "licence": "earshot (generated)",
       "shippable": true,
-      "source": "https://www.myinstants.com/media/sounds/tonal-whoosh.mp3",
-      "added": "2026-11-25T22:55:04Z",
+      "source": "earshot make --sound switch/small --seed 1 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
       "audio": {
         "codec": "pcm_s16le",
         "sample_rate": 48000,
         "channels": 2,
-        "duration": 4.201,
-        "bytes": 806676
+        "duration": 0.362
       },
-      "peak_dbfs": -4.58
-    },
-    "whoosh-cutscene": {
-      "key": "whoosh-cutscene",
-      "file": "assets\\sfx\\whoosh-cutscene.wav",
-      "kind": "one-shot",
-      "desc": "",
-      "licence": "free-to-use (myinstants)",
-      "shippable": true,
-      "source": "https://www.myinstants.com/media/sounds/swish-swoosh-cutscene-sound-effect.mp3",
-      "added": "2026-11-25T22:55:05Z",
-      "audio": {
-        "codec": "pcm_s16le",
-        "sample_rate": 48000,
-        "channels": 2,
-        "duration": 9.136,
-        "bytes": 1754328
-      },
-      "peak_dbfs": -4.59
-    },
-    "whoosh-low": {
-      "key": "whoosh-low",
-      "file": "assets\\sfx\\whoosh-low.wav",
-      "kind": "one-shot",
-      "desc": "",
-      "licence": "free-to-use (myinstants)",
-      "shippable": true,
-      "source": "https://www.myinstants.com/media/sounds/014-low-buzzing-whoosh.mp3",
-      "added": "2026-11-25T22:55:06Z",
-      "audio": {
-        "codec": "pcm_s16le",
-        "sample_rate": 48000,
-        "channels": 2,
-        "duration": 9.937,
-        "bytes": 1907926
-      },
-      "peak_dbfs": -4.59
-    },
-    "whoosh-hiss": {
-      "key": "whoosh-hiss",
-      "file": "assets\\sfx\\whoosh-hiss.wav",
-      "kind": "one-shot",
-      "desc": "",
-      "licence": "free-to-use (myinstants)",
-      "shippable": true,
-      "source": "https://www.myinstants.com/media/sounds/011-hiss-and-whoosh.mp3",
-      "added": "2026-11-25T22:55:06Z",
-      "audio": {
-        "codec": "pcm_s16le",
-        "sample_rate": 48000,
-        "channels": 2,
-        "duration": 13.078,
-        "bytes": 2511078
-      },
-      "peak_dbfs": -4.59
-    },
-    "whoosh-electric": {
-      "key": "whoosh-electric",
-      "file": "assets\\sfx\\whoosh-electric.wav",
-      "kind": "one-shot",
-      "desc": "",
-      "licence": "free-to-use (myinstants)",
-      "shippable": true,
-      "source": "https://www.myinstants.com/media/sounds/electric-transition-super-quick-www.mp3",
-      "added": "2026-11-25T22:55:07Z",
-      "audio": {
-        "codec": "pcm_s16le",
-        "sample_rate": 48000,
-        "channels": 2,
-        "duration": 0.221,
-        "bytes": 42696
-      },
-      "peak_dbfs": -4.59
-    },
-    "whoosh-sword": {
-      "key": "whoosh-sword",
-      "file": "assets\\sfx\\whoosh-sword.wav",
-      "kind": "one-shot",
-      "desc": "rpg sword whoosh (myinstants)",
-      "licence": "free-to-use (myinstants)",
-      "shippable": true,
-      "source": "https://www.myinstants.com/media/sounds/zapsplat_warfare_sword_swing_fast_whoosh_metal_004.mp3",
-      "added": "2026-11-26T14:46:47Z",
-      "audio": {
-        "codec": "pcm_s16le",
-        "sample_rate": 48000,
-        "channels": 2,
-        "duration": 0.227,
-        "bytes": 43762
-      },
-      "peak_dbfs": -4.59
-    },
-    "whoosh-mail": {
-      "key": "whoosh-mail",
-      "file": "assets\\sfx\\whoosh-mail.wav",
-      "kind": "one-shot",
-      "desc": "Mail sent whoosh (myinstants)",
-      "licence": "free-to-use (myinstants)",
-      "shippable": true,
-      "source": "https://www.myinstants.com/media/sounds/mail-sent.mp3",
-      "added": "2026-11-26T14:46:48Z",
-      "audio": {
-        "codec": "pcm_s16le",
-        "sample_rate": 48000,
-        "channels": 2,
-        "duration": 0.945,
-        "bytes": 181470
-      },
-      "peak_dbfs": -4.59
-    },
-    "whoosh-fast": {
-      "key": "whoosh-fast",
-      "file": "assets\\sfx\\whoosh-fast.wav",
-      "kind": "one-shot",
-      "desc": "Fast rising swish, 1.2 s source",
-      "licence": "licensed",
-      "shippable": true,
-      "source": "user-supplied 2026-11-27 (whooshes/fast-whoosh.mp3); the user authorised use",
-      "added": "2026-11-27T17:07:32Z",
-      "audio": {
-        "codec": "pcm_s16le",
-        "sample_rate": 48000,
-        "channels": 2,
-        "duration": 0.792,
-        "bytes": 152098
-      },
-      "peak_dbfs": -4.59
-    },
-    "whoosh-plain": {
-      "key": "whoosh-plain",
-      "file": "assets\\sfx\\whoosh-plain.wav",
-      "kind": "one-shot",
-      "desc": "Plain swish, 0.6 s source",
-      "licence": "licensed",
-      "shippable": true,
-      "source": "user-supplied 2026-11-27 (whooshes/simple-whoosh.mp3); the user authorised use",
-      "added": "2026-11-27T17:07:33Z",
-      "audio": {
-        "codec": "pcm_s16le",
-        "sample_rate": 48000,
-        "channels": 2,
-        "duration": 0.336,
-        "bytes": 64666
-      },
-      "peak_dbfs": -4.59
+      "peak_dbfs": -4.6,
+      "peak_t": 0.078,
+      "sha256": "6aa3494ee313b0ab781f551969559376463119dd37e3dc056aaf621bd2482cad"
     },
     "whoosh-clean": {
       "key": "whoosh-clean",
       "file": "assets\\sfx\\whoosh-clean.wav",
       "kind": "one-shot",
-      "desc": "Clean short swish, 0.48 s source",
-      "licence": "licensed",
+      "desc": "Earshot swoosh/out seed 1",
+      "licence": "earshot (generated)",
       "shippable": true,
-      "source": "user-supplied 2026-11-27 (whooshes/whoosh-clean.mp3); the user authorised use",
-      "added": "2026-11-27T17:07:33Z",
+      "source": "earshot make --sound swoosh/out --seed 1 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
       "audio": {
         "codec": "pcm_s16le",
         "sample_rate": 48000,
         "channels": 2,
-        "duration": 0.443,
-        "bytes": 85214
+        "duration": 0.606
       },
-      "peak_dbfs": -4.59
+      "peak_dbfs": -4.6,
+      "peak_t": 0.029,
+      "sha256": "6b9a2df37484ed97273ed151c20de05edc2126a681a08a29cd5daf7f9a2a5524"
+    },
+    "whoosh-cutscene": {
+      "key": "whoosh-cutscene",
+      "file": "assets\\sfx\\whoosh-cutscene.wav",
+      "kind": "one-shot",
+      "desc": "Earshot whoosh_big/cape seed 1",
+      "licence": "earshot (generated)",
+      "shippable": true,
+      "source": "earshot make --sound whoosh_big/cape --seed 1 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 1.23
+      },
+      "peak_dbfs": -4.6,
+      "peak_t": 0.335,
+      "sha256": "5859aca85e1dcd882fc9918d9acab8c5b0477d1aacde2a32131188fc4474e20a"
     },
     "whoosh-dark": {
       "key": "whoosh-dark",
       "file": "assets\\sfx\\whoosh-dark.wav",
       "kind": "one-shot",
-      "desc": "Dark low swish, 1.4 s source",
-      "licence": "licensed",
+      "desc": "Earshot whoosh/deep seed 1",
+      "licence": "earshot (generated)",
       "shippable": true,
-      "source": "user-supplied 2026-11-27 (whooshes/whoosh-dark.mp3); the user authorised use",
-      "added": "2026-11-27T17:07:33Z",
+      "source": "earshot make --sound whoosh/deep --seed 1 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
       "audio": {
         "codec": "pcm_s16le",
         "sample_rate": 48000,
         "channels": 2,
-        "duration": 0.708,
-        "bytes": 136024
+        "duration": 2.197
       },
-      "peak_dbfs": -4.59
+      "peak_dbfs": -4.6,
+      "peak_t": 0.613,
+      "sha256": "7af314271b69eab9002fc87ee566aabd38e92d41f894213d95ed121bd386a3ab"
+    },
+    "whoosh-electric": {
+      "key": "whoosh-electric",
+      "file": "assets\\sfx\\whoosh-electric.wav",
+      "kind": "one-shot",
+      "desc": "Earshot whoosh_fast/crisp seed 1",
+      "licence": "earshot (generated)",
+      "shippable": true,
+      "source": "earshot make --sound whoosh_fast/crisp --seed 1 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 1.043
+      },
+      "peak_dbfs": -4.6,
+      "peak_t": 0.148,
+      "sha256": "be755d7cd3f33eb50d03282cc0d1720951031cacf9d4c94b50761b9b55d6d037"
+    },
+    "whoosh-fast": {
+      "key": "whoosh-fast",
+      "file": "assets\\sfx\\whoosh-fast.wav",
+      "kind": "one-shot",
+      "desc": "Earshot whoosh/fast seed 2",
+      "licence": "earshot (generated)",
+      "shippable": true,
+      "source": "earshot make --sound whoosh/fast --seed 2 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 0.269
+      },
+      "peak_dbfs": -4.6,
+      "peak_t": 0.102,
+      "sha256": "89789651b107805fdd0d12066e5bf8adf412d53c37b8e44d5a69b94dc956466f"
+    },
+    "whoosh-hiss": {
+      "key": "whoosh-hiss",
+      "file": "assets\\sfx\\whoosh-hiss.wav",
+      "kind": "one-shot",
+      "desc": "Earshot whoosh_fast/crisp seed 2",
+      "licence": "earshot (generated)",
+      "shippable": true,
+      "source": "earshot make --sound whoosh_fast/crisp --seed 2 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 0.985
+      },
+      "peak_dbfs": -4.6,
+      "peak_t": 0.149,
+      "sha256": "895c1a082443862e2419fb953d3e90eebc01e97e8d4242e3533ba283bfa37a0a"
     },
     "whoosh-jump": {
       "key": "whoosh-jump",
       "file": "assets\\sfx\\whoosh-jump.wav",
       "kind": "one-shot",
-      "desc": "Snappy jump swish, 0.34 s source",
-      "licence": "licensed",
+      "desc": "Earshot whoosh/fast seed 1",
+      "licence": "earshot (generated)",
       "shippable": true,
-      "source": "user-supplied 2026-11-27 (whooshes/whoosh-jump.mp3); the user authorised use",
-      "added": "2026-11-27T17:07:33Z",
+      "source": "earshot make --sound whoosh/fast --seed 1 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
       "audio": {
         "codec": "pcm_s16le",
         "sample_rate": 48000,
         "channels": 2,
-        "duration": 0.321,
-        "bytes": 61704
+        "duration": 0.239
       },
-      "peak_dbfs": -4.59
+      "peak_dbfs": -4.6,
+      "peak_t": 0.041,
+      "sha256": "da975e1329e582a7d5e20911c70524680246b1ea3ad8d3d988866c15c93e547d"
+    },
+    "whoosh-low": {
+      "key": "whoosh-low",
+      "file": "assets\\sfx\\whoosh-low.wav",
+      "kind": "one-shot",
+      "desc": "Earshot whoosh_big/thump_deep seed 1",
+      "licence": "earshot (generated)",
+      "shippable": true,
+      "source": "earshot make --sound whoosh_big/thump_deep --seed 1 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 1.302
+      },
+      "peak_dbfs": -4.6,
+      "peak_t": 0.294,
+      "sha256": "2aa82d3fc6ce9a17d309132c9bea0d83d40da8cf08b4f89920bbfaf7b177393e"
+    },
+    "whoosh-mail": {
+      "key": "whoosh-mail",
+      "file": "assets\\sfx\\whoosh-mail.wav",
+      "kind": "one-shot",
+      "desc": "Earshot swoosh/out seed 2",
+      "licence": "earshot (generated)",
+      "shippable": true,
+      "source": "earshot make --sound swoosh/out --seed 2 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 0.629
+      },
+      "peak_dbfs": -4.6,
+      "peak_t": 0.011,
+      "sha256": "94c0fb48f6b2775bef9972503ef68e0d90e231b9e553072f88006b9935644dc8"
+    },
+    "whoosh-plain": {
+      "key": "whoosh-plain",
+      "file": "assets\\sfx\\whoosh-plain.wav",
+      "kind": "one-shot",
+      "desc": "Earshot whoosh/soft seed 3",
+      "licence": "earshot (generated)",
+      "shippable": true,
+      "source": "earshot make --sound whoosh/soft --seed 3 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 0.396
+      },
+      "peak_dbfs": -4.6,
+      "peak_t": 0.241,
+      "sha256": "cb3b71c752f781c0678e1d6f4d171ecab6fddd68cf274d7da8b5d90550a3f1d6"
     },
     "whoosh-sfx": {
       "key": "whoosh-sfx",
       "file": "assets\\sfx\\whoosh-sfx.wav",
       "kind": "one-shot",
-      "desc": "General swish, 1.0 s source",
-      "licence": "licensed",
+      "desc": "Earshot whoosh_big/gust seed 1",
+      "licence": "earshot (generated)",
       "shippable": true,
-      "source": "user-supplied 2026-11-27 (whooshes/whoosh-sfx.mp3); the user authorised use",
-      "added": "2026-11-27T17:07:34Z",
+      "source": "earshot make --sound whoosh_big/gust --seed 1 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
       "audio": {
         "codec": "pcm_s16le",
         "sample_rate": 48000,
         "channels": 2,
-        "duration": 0.381,
-        "bytes": 73234
+        "duration": 2.07
       },
-      "peak_dbfs": -4.59
+      "peak_dbfs": -4.6,
+      "peak_t": 0.503,
+      "sha256": "47a90220dc08a36f0840b9cb8d9c350d88ae7af14899820b8d4ad1a8cbc19888"
+    },
+    "whoosh-simple": {
+      "key": "whoosh-simple",
+      "file": "assets\\sfx\\whoosh-simple.wav",
+      "kind": "one-shot",
+      "desc": "Earshot whoosh/sweep seed 1",
+      "licence": "earshot (generated)",
+      "shippable": true,
+      "source": "earshot make --sound whoosh/sweep --seed 1 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 0.418
+      },
+      "peak_dbfs": -4.6,
+      "peak_t": 0.314,
+      "sha256": "bf859aebbc5e5346d864e22fd6cd852ff4a74dd49ea7abd614c5e72c3555c0a0"
+    },
+    "whoosh-sword": {
+      "key": "whoosh-sword",
+      "file": "assets\\sfx\\whoosh-sword.wav",
+      "kind": "one-shot",
+      "desc": "Earshot whoosh/blade seed 1",
+      "licence": "earshot (generated)",
+      "shippable": true,
+      "source": "earshot make --sound whoosh/blade --seed 1 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 0.399
+      },
+      "peak_dbfs": -4.6,
+      "peak_t": 0.059,
+      "sha256": "6e30cc7b31e33aafef94d45c401c2c6cfce5b725c8f79d2a0a44eb7b5322e9c9"
+    },
+    "whoosh-tonal": {
+      "key": "whoosh-tonal",
+      "file": "assets\\sfx\\whoosh-tonal.wav",
+      "kind": "one-shot",
+      "desc": "Earshot whoosh/pass seed 2",
+      "licence": "earshot (generated)",
+      "shippable": true,
+      "source": "earshot make --sound whoosh/pass --seed 2 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 1.51
+      },
+      "peak_dbfs": -4.6,
+      "peak_t": 0.747,
+      "sha256": "0e1a5dbc38f34cb1a5cca4cec0dc3f22b26e44f29807177272aa3a8b0843b8a2"
+    },
+    "whoosh-transition": {
+      "key": "whoosh-transition",
+      "file": "assets\\sfx\\whoosh-transition.wav",
+      "kind": "one-shot",
+      "desc": "Earshot whoosh_big/swell seed 2",
+      "licence": "earshot (generated)",
+      "shippable": true,
+      "source": "earshot make --sound whoosh_big/swell --seed 2 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
+      "audio": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 1.343
+      },
+      "peak_dbfs": -4.6,
+      "peak_t": 0.384,
+      "sha256": "984bc9ed37a10e5b8419253cc6ea5722db3ed3c6c6c08412aca74f1400dba0d4"
     },
     "whoosh-wind": {
       "key": "whoosh-wind",
       "file": "assets\\sfx\\whoosh-wind.wav",
       "kind": "one-shot",
-      "desc": "Airy wind swish, 0.65 s source",
-      "licence": "licensed",
+      "desc": "Earshot whoosh/long seed 1",
+      "licence": "earshot (generated)",
       "shippable": true,
-      "source": "user-supplied 2026-11-27 (whooshes/whoosh-wind.mp3); the user authorised use",
-      "added": "2026-11-27T17:07:34Z",
+      "source": "earshot make --sound whoosh/long --seed 1 (scripts/earshot_sfx.py)",
+      "added": "2026-12-08T00:00:00Z",
       "audio": {
         "codec": "pcm_s16le",
         "sample_rate": 48000,
         "channels": 2,
-        "duration": 0.452,
-        "bytes": 86930
+        "duration": 3.208
       },
-      "peak_dbfs": -4.58
+      "peak_dbfs": -4.6,
+      "peak_t": 1.621,
+      "sha256": "55d1327d83552f10c6493ea5165603d597efccfd6b3d5d65d572946679ded51e"
     }
   },
-  "policy": "Real recordings only. No synthesized or generated sounds."
+  "policy": "Real recordings only. No synthesized or generated sounds.",
+  "source": "Earshot (procedural synthesis, offline); recipes and hashes in sfx_manifest.json"
 }

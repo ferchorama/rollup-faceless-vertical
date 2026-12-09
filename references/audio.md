@@ -86,12 +86,14 @@ that makes every highlight fire at the start.
 
 ## Sound effects
 
-Only where something happens on screen, and only real recordings from the library.
+Only where something happens on screen, and only sounds from the library. Since 2026-12-08 (user)
+the library is generated offline with Earshot (`scripts/earshot_sfx.py`, see assets/sfx/README.md); the
+music bed rules below are unchanged.
 
 ### Density is the whole game
 
 > **Updated 2026-11-25 (user):** whooshes go on every scene transition and big entrance,
-> rotated across at least six different real whoosh files (none more than twice), and
+> rotated across at least six different whoosh files (none more than twice), and
 > `impact.wav` is used **exactly once** (the hook). Everything else in this section still
 > applies to the non-whoosh accents. Gate: `qc.py timing` (impact 1, others 2, >= 6 dB under VO).
 
@@ -115,7 +117,7 @@ fewer of them.
 
 | Sound | Only on | Level |
 |---|---|---|
-| whoosh-a..f | every scene transition, ~0.12 s before the cut (trimmed, faded one-shots of six myinstants whooshes) | 0.28-0.36 |
+| whoosh-a..f | every scene transition, ~0.12 s before the cut (six Earshot whoosh takes from assets/sfx) | 0.28-0.36 |
 | impact | **once per film**, the hook slam | 0.46 |
 | pop | a chip or label arriving | 0.34 |
 | ui-click | one block completing a set | 0.44 |

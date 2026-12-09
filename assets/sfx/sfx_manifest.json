@@ -1,0 +1,528 @@
+{
+ "sounds": {
+  "impact": {
+   "file": "impact.wav",
+   "sound": "boom/short",
+   "seed": 1,
+   "args": [],
+   "gain_db": -2.9,
+   "level": "matched to the file it replaced",
+   "sha256": "386fe59aee1a8f548c6cf4bd87df5d90724b77b881f1674c500cd13b70198c21",
+   "dur_s": 0.287,
+   "peak_s": 0.131,
+   "onset_s": 0.004,
+   "lufs_max": -16.8,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": []
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "boom": {
+   "file": "boom.wav",
+   "sound": "boom/wide",
+   "seed": 1,
+   "args": [],
+   "gain_db": -3.4,
+   "level": "matched to the file it replaced",
+   "sha256": "ad40d3e10a94bf9b34596e2c800b529b68fb10da05e91b6bb98023246c7bc46e",
+   "dur_s": 4.28,
+   "peak_s": 0.087,
+   "onset_s": 0.038,
+   "lufs_max": -14.0,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": []
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "whoosh": {
+   "file": "whoosh.wav",
+   "sound": "whoosh/pass",
+   "seed": 1,
+   "args": [],
+   "gain_db": -0.7,
+   "level": "matched to the file it replaced",
+   "sha256": "106aafb4e4e0da96db67084240d1593624390599d9e5395c93f0bf220c284408",
+   "dur_s": 1.515,
+   "peak_s": 0.729,
+   "onset_s": 0.015,
+   "lufs_max": -14.0,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": []
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "riser": {
+   "file": "riser.wav",
+   "sound": "rise/air",
+   "seed": 1,
+   "args": [],
+   "gain_db": -1.9,
+   "level": "matched to the file it replaced",
+   "sha256": "7820c6ae948e7516ec4a0888103fd19fd5f6f4720c363faa6539eba20e339871",
+   "dur_s": 2.482,
+   "peak_s": 2.467,
+   "onset_s": 0.011,
+   "lufs_max": -14.0,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": []
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "pop": {
+   "file": "pop.wav",
+   "sound": "pop/soft",
+   "seed": 1,
+   "args": [],
+   "gain_db": -3.6,
+   "level": "matched to the file it replaced",
+   "sha256": "b7544f57c9b8a0b5011b68e3b10b5f61092f1b924b140c558f4bbce15427df11",
+   "dur_s": 0.265,
+   "peak_s": 0.011,
+   "onset_s": 0.0,
+   "lufs_max": -16.5,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": []
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "ui-click": {
+   "file": "ui-click.wav",
+   "sound": "click/soft",
+   "seed": 1,
+   "args": [],
+   "gain_db": -3.3,
+   "level": "matched to the file it replaced",
+   "sha256": "c892843889135a349a69e02db71f3c61841b103675867edb89bc898f11d605f2",
+   "dur_s": 0.094,
+   "peak_s": 0.002,
+   "onset_s": 0.0,
+   "lufs_max": -19.2,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": []
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "tick": {
+   "file": "tick.wav",
+   "sound": "tick/soft",
+   "seed": 1,
+   "args": [],
+   "gain_db": -3.2,
+   "level": "matched to the file it replaced",
+   "sha256": "9964e782a263bdd4f1096209d4b56c40c938d6f075dc0d0387c434ddf9b8b2ba",
+   "dur_s": 0.042,
+   "peak_s": 0.004,
+   "onset_s": 0.0,
+   "lufs_max": -18.8,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": []
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "tape-stop": {
+   "file": "tape-stop.wav",
+   "sound": "stop/tape",
+   "seed": 1,
+   "args": [],
+   "gain_db": 1.4,
+   "level": "matched to the file it replaced",
+   "sha256": "2bdee84cf11ab3396610239ae53353b7c2f3e07e740368ebb84b51854b033f21",
+   "dur_s": 1.337,
+   "peak_s": 0.175,
+   "onset_s": 0.003,
+   "lufs_max": -14.0,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": []
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "click": {
+   "file": "click.wav",
+   "sound": "switch/small",
+   "seed": 1,
+   "args": [],
+   "gain_db": -3.5,
+   "level": "matched to the file it replaced",
+   "sha256": "6aa3494ee313b0ab781f551969559376463119dd37e3dc056aaf621bd2482cad",
+   "dur_s": 0.362,
+   "peak_s": 0.078,
+   "onset_s": 0.042,
+   "lufs_max": -17.8,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": []
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "whoosh-clean": {
+   "file": "whoosh-clean.wav",
+   "sound": "swoosh/out",
+   "seed": 1,
+   "args": [],
+   "gain_db": -1.8,
+   "level": "matched to the file it replaced",
+   "sha256": "6b9a2df37484ed97273ed151c20de05edc2126a681a08a29cd5daf7f9a2a5524",
+   "dur_s": 0.606,
+   "peak_s": 0.029,
+   "onset_s": 0.0,
+   "lufs_max": -14.0,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": []
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "whoosh-cutscene": {
+   "file": "whoosh-cutscene.wav",
+   "sound": "whoosh_big/cape",
+   "seed": 1,
+   "args": [],
+   "gain_db": -3.6,
+   "level": "matched to the file it replaced",
+   "sha256": "5859aca85e1dcd882fc9918d9acab8c5b0477d1aacde2a32131188fc4474e20a",
+   "dur_s": 1.23,
+   "peak_s": 0.335,
+   "onset_s": 0.02,
+   "lufs_max": -17.8,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": [
+     {
+      "code": "tail",
+      "msg": "the tail rises again by 8 dB (a second event, a roll or a double member)"
+     }
+    ]
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "whoosh-dark": {
+   "file": "whoosh-dark.wav",
+   "sound": "whoosh/deep",
+   "seed": 1,
+   "args": [],
+   "gain_db": -2.5,
+   "level": "matched to the file it replaced",
+   "sha256": "7af314271b69eab9002fc87ee566aabd38e92d41f894213d95ed121bd386a3ab",
+   "dur_s": 2.197,
+   "peak_s": 0.613,
+   "onset_s": 0.105,
+   "lufs_max": -14.0,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": [
+     {
+      "code": "tail",
+      "msg": "the tail rises again by 6 dB (a second event, a roll or a double member)"
+     }
+    ]
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "whoosh-electric": {
+   "file": "whoosh-electric.wav",
+   "sound": "whoosh_fast/crisp",
+   "seed": 1,
+   "args": [],
+   "gain_db": -3.6,
+   "level": "matched to the file it replaced",
+   "sha256": "be755d7cd3f33eb50d03282cc0d1720951031cacf9d4c94b50761b9b55d6d037",
+   "dur_s": 1.043,
+   "peak_s": 0.148,
+   "onset_s": 0.002,
+   "lufs_max": -15.1,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": []
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "whoosh-fast": {
+   "file": "whoosh-fast.wav",
+   "sound": "whoosh/fast",
+   "seed": 2,
+   "args": [],
+   "gain_db": -3.4,
+   "level": "matched to the file it replaced",
+   "sha256": "89789651b107805fdd0d12066e5bf8adf412d53c37b8e44d5a69b94dc956466f",
+   "dur_s": 0.269,
+   "peak_s": 0.102,
+   "onset_s": 0.011,
+   "lufs_max": -17.0,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": []
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "whoosh-hiss": {
+   "file": "whoosh-hiss.wav",
+   "sound": "whoosh_fast/crisp",
+   "seed": 2,
+   "args": [],
+   "gain_db": -3.4,
+   "level": "matched to the file it replaced",
+   "sha256": "895c1a082443862e2419fb953d3e90eebc01e97e8d4242e3533ba283bfa37a0a",
+   "dur_s": 0.985,
+   "peak_s": 0.149,
+   "onset_s": 0.0,
+   "lufs_max": -14.3,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": []
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "whoosh-jump": {
+   "file": "whoosh-jump.wav",
+   "sound": "whoosh/fast",
+   "seed": 1,
+   "args": [],
+   "gain_db": -3.3,
+   "level": "matched to the file it replaced",
+   "sha256": "da975e1329e582a7d5e20911c70524680246b1ea3ad8d3d988866c15c93e547d",
+   "dur_s": 0.239,
+   "peak_s": 0.041,
+   "onset_s": 0.0,
+   "lufs_max": -15.6,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": []
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "whoosh-low": {
+   "file": "whoosh-low.wav",
+   "sound": "whoosh_big/thump_deep",
+   "seed": 1,
+   "args": [],
+   "gain_db": -0.4,
+   "level": "matched to the file it replaced",
+   "sha256": "2aa82d3fc6ce9a17d309132c9bea0d83d40da8cf08b4f89920bbfaf7b177393e",
+   "dur_s": 1.302,
+   "peak_s": 0.294,
+   "onset_s": 0.018,
+   "lufs_max": -14.0,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": []
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "whoosh-mail": {
+   "file": "whoosh-mail.wav",
+   "sound": "swoosh/out",
+   "seed": 2,
+   "args": [],
+   "gain_db": -1.7,
+   "level": "matched to the file it replaced",
+   "sha256": "94c0fb48f6b2775bef9972503ef68e0d90e231b9e553072f88006b9935644dc8",
+   "dur_s": 0.629,
+   "peak_s": 0.011,
+   "onset_s": 0.0,
+   "lufs_max": -14.0,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": []
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "whoosh-plain": {
+   "file": "whoosh-plain.wav",
+   "sound": "whoosh/soft",
+   "seed": 3,
+   "args": [],
+   "gain_db": -2.7,
+   "level": "matched to the file it replaced",
+   "sha256": "cb3b71c752f781c0678e1d6f4d171ecab6fddd68cf274d7da8b5d90550a3f1d6",
+   "dur_s": 0.396,
+   "peak_s": 0.241,
+   "onset_s": 0.011,
+   "lufs_max": -14.0,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": []
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "whoosh-sfx": {
+   "file": "whoosh-sfx.wav",
+   "sound": "whoosh_big/gust",
+   "seed": 1,
+   "args": [],
+   "gain_db": -2.3,
+   "level": "matched to the file it replaced",
+   "sha256": "47a90220dc08a36f0840b9cb8d9c350d88ae7af14899820b8d4ad1a8cbc19888",
+   "dur_s": 2.07,
+   "peak_s": 0.503,
+   "onset_s": 0.002,
+   "lufs_max": -14.0,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": [
+     {
+      "code": "tail",
+      "msg": "the tail rises again by 9 dB (a second event, a roll or a double member)"
+     }
+    ]
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "whoosh-simple": {
+   "file": "whoosh-simple.wav",
+   "sound": "whoosh/sweep",
+   "seed": 1,
+   "args": [],
+   "gain_db": -0.5,
+   "level": "matched to the file it replaced",
+   "sha256": "bf859aebbc5e5346d864e22fd6cd852ff4a74dd49ea7abd614c5e72c3555c0a0",
+   "dur_s": 0.418,
+   "peak_s": 0.314,
+   "onset_s": 0.005,
+   "lufs_max": -14.0,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": []
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "whoosh-sword": {
+   "file": "whoosh-sword.wav",
+   "sound": "whoosh/blade",
+   "seed": 1,
+   "args": [],
+   "gain_db": -3.5,
+   "level": "matched to the file it replaced",
+   "sha256": "6e30cc7b31e33aafef94d45c401c2c6cfce5b725c8f79d2a0a44eb7b5322e9c9",
+   "dur_s": 0.399,
+   "peak_s": 0.059,
+   "onset_s": 0.0,
+   "lufs_max": -15.6,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": []
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "whoosh-tonal": {
+   "file": "whoosh-tonal.wav",
+   "sound": "whoosh/pass",
+   "seed": 2,
+   "args": [],
+   "gain_db": -1.1,
+   "level": "matched to the file it replaced",
+   "sha256": "0e1a5dbc38f34cb1a5cca4cec0dc3f22b26e44f29807177272aa3a8b0843b8a2",
+   "dur_s": 1.51,
+   "peak_s": 0.747,
+   "onset_s": 0.025,
+   "lufs_max": -14.0,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": [
+     {
+      "code": "tail",
+      "msg": "the tail rises again by 7 dB (a second event, a roll or a double member)"
+     }
+    ]
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "whoosh-transition": {
+   "file": "whoosh-transition.wav",
+   "sound": "whoosh_big/swell",
+   "seed": 2,
+   "args": [],
+   "gain_db": -3.3,
+   "level": "matched to the file it replaced",
+   "sha256": "984bc9ed37a10e5b8419253cc6ea5722db3ed3c6c6c08412aca74f1400dba0d4",
+   "dur_s": 1.343,
+   "peak_s": 0.384,
+   "onset_s": 0.001,
+   "lufs_max": -14.0,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": []
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  },
+  "whoosh-wind": {
+   "file": "whoosh-wind.wav",
+   "sound": "whoosh/long",
+   "seed": 1,
+   "args": [],
+   "gain_db": -1.8,
+   "level": "matched to the file it replaced",
+   "sha256": "55d1327d83552f10c6493ea5165603d597efccfd6b3d5d65d572946679ded51e",
+   "dur_s": 3.208,
+   "peak_s": 1.621,
+   "onset_s": 0.0,
+   "lufs_max": -14.0,
+   "peak_dbfs": -4.6,
+   "checks": {
+    "ok": true,
+    "warnings": [],
+    "notes": []
+   },
+   "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed"
+  }
+ },
+ "generator": "earshot_sfx.py",
+ "earshot": "earshot 1.0.0",
+ "licence": "Generated with Earshot (procedural synthesis, no third-party recordings); free for any use, no credit needed",
+ "format": "wav 48 kHz stereo pcm_s16le"
+}

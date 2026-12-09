@@ -10,6 +10,11 @@
 | Total | over 60 s, under 90 s, target max 89 s |
 
 Words → seconds depends on the voice and the pace, so **the recording decides**.
+
+**Break tags cost time (house style from 2026-12-07).** Scripts are written as one paragraph per
+beat, each ending in an ElevenLabs `<break time="0.6s" />`. Ten breaks add 6 s, so the word
+ceiling falls to about **200**: estimate `words / 2.73 + 0.6 x breaks` and keep it ≤ 81 s before
+recording. Count words with the tags stripped.
 Never pad to reach a length and never time-stretch a VO that came in long.
 
 ## The triple hook
@@ -38,6 +43,7 @@ hook box aloud or closes the same loop, and the last frames are the frame-0 comp
 | `the hook holds >= 3.0 s` | the first beat lasts at least three seconds |
 | `the hook keeps its visual (not photo-led)` | `photo-led` withholds the chart, so a hook may not use it (the build refuses it too) |
 | `frame 0 carries all three hooks` | the DOM audit renders frame 0 and fails if `hook-band` or `hook-plot` is absent or under 0.95 opacity — nothing still arriving, or the thumbnail is half a hook and the loop has a seam |
+| `the spoken hook lands inside 3.0 s` | **the 3-second rule (user, 2026-12-07).** The first spoken sentence is **at most 8 words**, which is about 3 s at the house pace of ~2.7 words/s. Its payoff (the number or the turn) must sit in it, ideally as the first words. After the VO, the last word of that sentence in `words.json` must end ≤ 3.0 s; if it does not, cut words from the sentence and never speed up the read. The text, voice and visual all promise the same thing in that window |
 
 The last one is the one that caught a real defect: `bodyStyle` scaled the graphic about the
 frame's left edge instead of the content column's, which dragged a `type-led` hook to x=73,
@@ -122,7 +128,7 @@ RSM puts recession odds at fifteen percent, with another hike by March.
 The rally is gone. Is the Fed next?
 ```
 
-209 words, 77.0 s of voice, 84.4 s with the outro. Note what it does: number, then
+209 words, 77.0 s of voice, 84.4 s with the outro. (This film predates the 3-second rule: its 13-word opener lands at about 4.8 s. Under the rule it would open with something like "Nasdaq up six and a half percent. Monday." and keep the rest.) Note what it does: number, then
 erasure; three indices in one breath; one name, one ladder; a second region; an
 adjacent asset; two same-day facts with no arrow; the mechanism; the question again;
 the counter-argument; the quote; the forecast; the loop.

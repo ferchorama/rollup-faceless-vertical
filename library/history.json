@@ -91,6 +91,75 @@
    "mean_shot": 14.43,
    "sections": 5,
    "project": "."
+  },
+  {
+   "date": "2026-12-07",
+   "id": "2026-12-07-clav-pump-slowdown",
+   "format": "timeline",
+   "theme": "dark (prompt style)",
+   "scene_types": [
+    "hook",
+    "scare",
+    "clavicular",
+    "lil-pump",
+    "slowdown",
+    "your-call"
+   ],
+   "treatments": [
+    "shot-list",
+    "shot-list",
+    "shot-list",
+    "shot-list",
+    "shot-list",
+    "shot-list"
+   ],
+   "variants": [
+    "hook:prompt",
+    "scare:prompt",
+    "clavicular:prompt",
+    "lil-pump:prompt",
+    "slowdown:prompt",
+    "your-call:prompt"
+   ],
+   "grounds": [
+    "photo",
+    "photo",
+    "photo",
+    "photo",
+    "photo",
+    "photo"
+   ],
+   "backgrounds": [
+    "antique-clock",
+    "bitcoin-and-dollars",
+    "bitcoin-coin",
+    "bull-bear-frankfurt",
+    "carbon-lattice",
+    "casascius-coin-2011",
+    "cracked-earth",
+    "datacenter-racks",
+    "great-hall-beijing",
+    "hourglass",
+    "hundred-dollar-bill",
+    "microchip-macro",
+    "phone-in-hand",
+    "phone-social-apps",
+    "ring-buoy",
+    "server-tech",
+    "silicon-wafer",
+    "slow-sign",
+    "speed-limit-sign",
+    "stock-charts-monitor",
+    "typewriter",
+    "us-capitol",
+    "wall-calendar"
+   ],
+   "music": false,
+   "transitions": {},
+   "mean_shot": 2.42,
+   "sections": 6,
+   "shots": 32,
+   "project": "vertical/work/2026-12-07 clav-pump-slowdown"
   }
  ]
 }

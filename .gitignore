@@ -93,3 +93,6 @@ desktop.ini
 # logos/svg|png|photos; only the curated set is versioned.
 logos/.incoming/
 assets/sfx/.incoming/
+
+# machine-local paths (earshot_sfx.py)
+.rollup-local.json

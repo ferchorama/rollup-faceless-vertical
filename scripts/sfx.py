@@ -12,7 +12,10 @@ nothing.
 
 Licensing
 ---------
-myinstants.com is the source for this library: the show treats its sounds as
+Since 2026-12-08 every sound is generated offline with Earshot by scripts/earshot_sfx.py
+(make assets/sfx --set faceless --match-dir <old files>). To add a sound, add a recipe to its KIT
+and run make; do not download from myinstants (no licence trail). The old text follows for history:
+myinstants.com was the source for this library: the show treated its sounds as
 free to use. Every entry still records the exact page and filename it came from,
 so one sound can be traced, replaced or removed later without re-auditing the
 whole library. Non-myinstants sources record whichever licence applies:
@@ -56,8 +59,9 @@ MANIFEST = LIB / "manifest.json"
 API = "https://www.myinstants.com/api/v1/instants/"
 UA = "Mozilla/5.0 (compatible; rollup-faceless-vertical/1.0)"
 
-SHIPPABLE = {"self-recorded", "cc0", "cc-by", "licensed", "public-domain",
-             "free-to-use (myinstants)"}
+SHIPPABLE = {"earshot (generated)", "self-recorded", "cc0", "cc-by", "licensed", "public-domain"}
+# 2026-12-08 (user): the myinstants library was replaced by Earshot renders (scripts/earshot_sfx.py).
+# myinstants uploads have no licence trail, so "free-to-use (myinstants)" is no longer shippable.
 
 # The show's policy, recorded once: myinstants sounds are treated as free to use.
 # The manifest still keeps the exact page and filename, so any single sound can be

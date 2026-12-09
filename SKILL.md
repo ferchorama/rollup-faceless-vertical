@@ -45,7 +45,7 @@ on an accent block, a stat pill, and the person's portrait cut out over the lowe
 plain card in body type, never a stock face. `references/quoting.md` is the format.
 
 The second law: **a real asset with a known source, or nothing.** No invented logo,
-no stock photo of a person, no synthesized sound standing in for a recording, no
+no stock photo of a person, no downloaded sound without a licence trail (sound effects are Earshot renders), no
 number without a line on screen saying where it came from.
 
 ## Read in this order
@@ -657,7 +657,7 @@ bug is on for the whole VO and off for the outro.
   be obtained, the beat renders the brand's *name* in type and says so. This is not a
   preference: a hand-made logo is a false claim about someone else's trademark, and it
   is the defect this skill refuses to produce.
-- **Sound effects only where something happens on screen**, and only real recordings.
+- **Sound effects only where something happens on screen**, and only Earshot takes from `assets/sfx` (user 2026-12-08).
 
 ## Screen hygiene: no borders, no pills, no emoji, no dimming
 
@@ -737,7 +737,7 @@ that really is emoji. Every marker is a sentence explaining why.
 | Library | Tool | Rule |
 |---|---|---|
 | Logos | `scripts/logos.py` | `resolve` or fall back to the text label; `verify` re-measures ink boxes |
-| Sound effects | `scripts/sfx.py` | myinstants is the source; every file records its page and licence |
+| Sound effects | `scripts/earshot_sfx.py` (+ `scripts/sfx.py` to list/resolve) | generated offline with Earshot (user 2026-12-08); every file records its recipe and SHA-256, `earshot_sfx.py verify assets/sfx` re-creates it |
 | Fonts | `assets/fonts/` | self-hosted `@font-face`; the CLI only resolves its own bundled names |
 
 Both libraries keep a `manifest.json` next to the files. `resolve` exits non-zero when
